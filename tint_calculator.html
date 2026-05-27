@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tint Calculator</title>
+    
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: grid;
+            place-items: center;
+            min-height: 90vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .calculator {
+            background: #ffffff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #333;
+            font-size: 1.5rem;
+        }
+
+        p {
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group span {
+            font-size: 1.5rem;
+            color: #999;
+            padding-right: 0.5rem;
+            font-family: "Courier New", Courier, monospace;
+        }
+
+        #hexInput {
+            flex-grow: 1;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 1.2rem;
+            padding: 0.5rem;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        #calculateBtn {
+            font-size: 1rem;
+            font-weight: bold;
+            padding: 0.6rem 1rem;
+            margin-left: 0.5rem;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        #calculateBtn:hover {
+            background-color: #0056b3;
+        }
+
+        .result-display {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 1rem;
+            gap: 1rem;
+        }
+
+        .color-box {
+            flex: 1;
+            height: 100px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding-bottom: 0.5rem;
+            font-weight: bold;
+            font-size: 0.8rem;
+            color: rgba(0, 0, 0, 0.7);
+            background-color: #eee; /* Default background */
+        }
+        
+        .color-box span {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        #resultText {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #555;
+            height: 1.5em; /* Reserve space to prevent layout jump */
+        }
+        
+        #errorText {
+            color: #D8000C; /* Red for errors */
+            font-size: 0.9rem;
+            height: 1.2em;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <h1>Tint Calculator (90%)</h1>
+        <p>Enter a 6-digit hex code (e.g., EB4339):</p>
+        
+        <div class="input-group">
+            <span>#</span>
+            <input type="text" id="hexInput" maxlength="6" placeholder="EB4339">
+            <button id="calculateBtn">Tint</button>
+        </div>
+
+        <div id="errorText"></div>
+
+        <div class="result-display">
+            <div class="color-box" id="originalColor">
+                <span>Original</span>
+            </div>
+            <div class="color-box" id="tintedColor">
+                <span>Tinted</span>
+            </div>
+        </div>
+        
+        <p id="resultText"></p>
+    </div>
+
+    <script>
+        // Get references to DOM elements
+        const hexInputEl = document.getElementById('hexInput');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const resultTextEl = document.getElementById('resultText');
+        const errorTextEl = document.getElementById('errorText');
+        const originalColorBox = document.getElementById('originalColor');
+        const tintedColorBox = document.getElementById('tintedColor');
+
+        // Add event listeners
+        calculateBtn.addEventListener('click', calculateTint);
+        hexInputEl.addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') {
+                calculateTint();
+            }
+        });
+
+        function calculateTint() {
+            const hexInput = hexInputEl.value.toUpperCase();
+
+            // 1. Validate input
+            if (!/^[0-9A-F]{6}$/i.test(hexInput)) {
+                errorTextEl.textContent = "Please enter a valid 6-digit hex code.";
+                resultTextEl.textContent = "";
+                originalColorBox.style.backgroundColor = '#eee';
+                tintedColorBox.style.backgroundColor = '#eee';
+                return;
+            }
+
+            // Clear any previous error
+            errorTextEl.textContent = "";
+            const fullHexInput = '#' + hexInput;
+
+            // 2. Split into R, G, B and convert to decimal
+            const r = parseInt(hexInput.substring(0, 2), 16);
+            const g = parseInt(hexInput.substring(2, 4), 16);
+            const b = parseInt(hexInput.substring(4, 6), 16);
+
+            // 3. Blending ratio
+            const p = 0.9;
+
+            // 4. Calculate tinted components (R_t = R + p * (255 - R))
+            const r_t = Math.round(r + p * (255 - r));
+            const g_t = Math.round(g + p * (255 - g));
+            const b_t = Math.round(b + p * (255 - b));
+
+            // 5. Helper function to convert decimal back to two-digit hex
+            function decToHex(d) {
+                let hex = d.toString(16).toUpperCase();
+                // Pad with a leading zero if it's a single digit
+                return hex.length === 1 ? '0' + hex : hex;
+            }
+
+            // 6. Combine components into final hex string
+            const tintedHex = '#' + decToHex(r_t) + decToHex(g_t) + decToHex(b_t);
+
+            // 7. Display results
+            resultTextEl.textContent = tintedHex;
+            originalColorBox.style.backgroundColor = fullHexInput;
+            tintedColorBox.style.backgroundColor = tintedHex;
+        }
+    </script>
+
+</body>
+</html>
