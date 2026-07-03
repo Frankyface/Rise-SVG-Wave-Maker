@@ -20,13 +20,14 @@ Copy the entire contents of `rise_svg_maker.html` and paste it into a Rise **Cod
 
 ### Colour
 - Type or pick any hex colour — the hex input and colour picker stay in sync
-- Click **Tint** to auto-generate a 90% tint of your chosen colour
-- **Select** between the main colour and the tinted colour as the base for all shapes
-- A **horizontal colour spectrum** (main → white) shows a draggable handle per layer — drag to freely set each layer's colour anywhere between full colour and white
+- Click **Apply** to set the brand colour and auto-generate a 90% tint
+- Click either **swatch card** (Main / Tint 90%) to choose the base colour for all shapes
+- A **horizontal colour spectrum** (base → white) shows a draggable handle per layer — drag to freely set each layer's colour anywhere between full colour and white
+- The tool's UI accent colour follows your chosen brand colour
 
-### Shape options
+### Geometry
 - **Height** — set the divider height (50–500 px, default 150 px)
-- **Layers** — stack up to 5 layers (1–5), each with its own colour and peak height
+- **Layers** — stack up to 5 layers via the −/+ stepper, each with its own colour and peak height
 - Per-layer **peak height inputs** — set exactly how many pixels each layer rises from the baseline, independently
 
 ### 9 shape profiles
@@ -46,11 +47,11 @@ Copy the entire contents of `rise_svg_maker.html` and paste it into a Rise **Cod
 Each shape cell shows a live preview that updates as you change any option.
 
 ### Download options
-Every shape has:
-- **svg / png** — combined file (top edge + bottom edge stacked, height × 2)
-- **▼ expand** — reveals individual top-half and bottom-half downloads (`svg ↑`, `png ↑`, `svg ↓`, `png ↓`)
+Every shape card has:
+- **SVG / PNG** — combined file (top edge + bottom edge stacked, height × 2)
+- **▼ expand** — reveals individual top-half and bottom-half downloads
 
-PNG output has a transparent background.
+PNG output has a transparent background — previews sit on a checkerboard so you can see it. Every download confirms with a toast notification.
 
 ### Custom wave
 A separate wave builder with:
@@ -60,7 +61,7 @@ A separate wave builder with:
 - SVG and PNG download
 
 ### Download whole pack
-The **↓ ZIP** button exports all 9 shapes (SVG + PNG each) plus the custom wave (if amplitude > 0) into a single `rise-shapes.zip`.
+The **Export all · ZIP** button in the header exports all 9 shapes (SVG + PNG each) plus the custom wave (if amplitude > 0) into a single `rise-shapes.zip`.
 
 ---
 

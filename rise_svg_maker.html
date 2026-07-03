@@ -3,166 +3,546 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rise SVG Maker</title>
+<title>Rise SVG Maker — Shape Divider Studio</title>
 <style>
+/* ═══════════════════════════════════════════════════════════════
+   DESIGN TOKENS
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#0d1013;
+  --bg-raised:#14181c;
+  --bg-panel:#181d22;
+  --bg-inset:#0a0c0e;
+  --border:#252c33;
+  --border-strong:#323b44;
+  --text:#e8ecef;
+  --text-dim:#8b97a1;
+  --text-faint:#5a646d;
+  --accent:#2d9cdb;         /* dynamically replaced by the chosen brand colour */
+  --accent-soft:rgba(45,156,219,.14);
+  --accent-ink:#ffffff;     /* text colour that sits on the accent */
+  --danger:#e5544b;
+  --radius:10px;
+  --radius-sm:7px;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;
+  --shadow-1:0 1px 2px rgba(0,0,0,.4);
+  --shadow-2:0 8px 28px rgba(0,0,0,.45);
+  --checker:repeating-conic-gradient(#1e242a 0% 25%, #161b20 0% 50%) 0 0 / 18px 18px;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f0f2f5;padding:1.2rem;color:#222;overflow-y:auto;min-height:100vh}
-h2{font-size:1.1rem;font-weight:700;color:#1a1a2e;margin-bottom:1rem}
-.card{background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.07);padding:1.4rem;margin-bottom:1.2rem}
+html{color-scheme:dark}
+body{
+  font-family:var(--sans);
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(45,156,219,.07), transparent 60%),
+    radial-gradient(900px 420px at -10% 110%, rgba(45,156,219,.05), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  font-size:14px;
+  line-height:1.45;
+}
+::selection{background:var(--accent);color:var(--accent-ink)}
 
-/* ── Section A: colours ── */
-.colour-row{display:flex;flex-wrap:wrap;gap:2rem;align-items:flex-end}
-.colour-block{display:flex;flex-direction:column;align-items:center;gap:.45rem}
-.colour-swatch{width:120px;height:76px;border-radius:7px;border:1px solid #d0d0d0;background:#e8e8e8;transition:background .25s}
-.colour-hex{font-family:monospace;font-size:.85rem;color:#555}
-.sel-btn{padding:.28rem .9rem;font-size:.82rem;border:1.5px solid #aaa;border-radius:5px;background:#fff;cursor:pointer;transition:all .15s}
-.sel-btn.active{border-color:#156082;background:#dff0f7;font-weight:700;color:#156082}
-.download-block{margin-left:auto}
-.download-block span{font-size:.82rem;color:#555;margin-bottom:.2rem;display:block;text-align:center}
-.dl-pack-btn{padding:.35rem 1.1rem;font-size:.85rem;border:1.5px solid #555;border-radius:5px;background:#fff;cursor:pointer;font-weight:600;transition:all .15s}
-.dl-pack-btn:hover{background:#555;color:#fff}
-.input-row{display:flex;align-items:center;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
-.hash{font-size:1.1rem;color:#bbb;font-family:monospace}
-#hexInput{font-family:monospace;font-size:1rem;padding:.42rem .6rem;border:2px solid #ddd;border-radius:6px;width:120px;text-transform:uppercase;letter-spacing:.05em}
-#hexInput:focus{outline:none;border-color:#156082}
-#colorPicker{width:38px;height:34px;border:none;padding:0;cursor:pointer;border-radius:4px;overflow:hidden}
-#tintBtn{padding:.42rem 1rem;background:#156082;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:700;font-size:.9rem;transition:background .15s}
-#tintBtn:hover{background:#0e4d68}
-.error-text{color:#c00;font-size:.82rem;min-height:1.1em;margin-top:.35rem}
+/* ═══ App shell ═══ */
+.app{max-width:1240px;margin:0 auto;padding:0 20px 56px}
 
-/* ── Spectrum ── */
-.spectrum-section{margin-top:1.2rem}
-.spectrum-row-labels{display:flex;justify-content:space-between;font-size:.73rem;color:#999;margin-bottom:.35rem}
-.spectrum-wrap{position:relative;height:40px;user-select:none;touch-action:none}
-.spectrum-bar{position:absolute;left:0;right:0;top:8px;bottom:8px;border-radius:8px;border:1px solid #ddd}
-.sp-handle{position:absolute;top:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);cursor:grab;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);z-index:2;touch-action:none}
+/* ═══ Header ═══ */
+.topbar{
+  display:flex;align-items:center;gap:14px;
+  padding:18px 2px 16px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:24px;
+}
+.logo{
+  width:36px;height:36px;flex-shrink:0;border-radius:9px;
+  background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#000));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow-1), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.logo svg{display:block}
+.brand h1{font-size:15px;font-weight:650;letter-spacing:-.01em;line-height:1.2}
+.brand p{font-size:11.5px;color:var(--text-dim);margin-top:1px}
+.topbar-spacer{flex:1}
+.btn-zip{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 16px;font-size:13px;font-weight:600;font-family:var(--sans);
+  color:var(--accent-ink);
+  background:var(--accent);
+  border:none;border-radius:var(--radius-sm);cursor:pointer;
+  box-shadow:var(--shadow-1), inset 0 1px 0 rgba(255,255,255,.22);
+  transition:filter .15s,transform .1s;
+  white-space:nowrap;
+}
+.btn-zip:hover{filter:brightness(1.12)}
+.btn-zip:active{transform:translateY(1px)}
+.btn-zip:disabled{opacity:.6;cursor:wait;transform:none}
+
+/* ═══ Layout ═══ */
+.workspace{display:grid;grid-template-columns:318px 1fr;gap:22px;align-items:start}
+.rail{display:flex;flex-direction:column;gap:16px;position:sticky;top:18px}
+
+/* ═══ Panels ═══ */
+.panel{
+  background:linear-gradient(180deg,var(--bg-panel),var(--bg-raised));
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow-1);
+  overflow:hidden;
+}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 16px 10px;
+  border-bottom:1px solid var(--border);
+}
+.panel-title{
+  font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--text-dim);
+}
+.panel-body{padding:16px}
+
+/* ═══ Field primitives ═══ */
+.field-label{
+  display:block;font-size:10.5px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text-faint);margin-bottom:6px;
+}
+.txt-input,.num-input{
+  font-family:var(--mono);font-size:13px;color:var(--text);
+  background:var(--bg-inset);
+  border:1px solid var(--border-strong);border-radius:var(--radius-sm);
+  padding:8px 10px;
+  transition:border-color .15s, box-shadow .15s;
+}
+.txt-input:focus,.num-input:focus{
+  outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft);
+}
+.num-input{width:74px;text-align:center;-moz-appearance:textfield}
+.num-input::-webkit-outer-spin-button,.num-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* ═══ Colour panel ═══ */
+.swatch-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.swatch-card{
+  position:relative;cursor:pointer;border-radius:var(--radius-sm);
+  border:1px solid var(--border-strong);
+  background:var(--bg-inset);
+  padding:6px;
+  transition:border-color .15s, box-shadow .15s;
+  text-align:left;font-family:inherit;
+}
+.swatch-card:hover{border-color:var(--text-faint)}
+.swatch-card.active{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.swatch-fill{height:52px;border-radius:5px;margin-bottom:7px;transition:background .25s;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.swatch-meta{display:flex;align-items:center;justify-content:space-between;padding:0 3px 2px}
+.swatch-name{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim)}
+.swatch-hex{font-family:var(--mono);font-size:11px;color:var(--text-faint)}
+.swatch-card.active .swatch-name{color:var(--text)}
+.swatch-check{
+  position:absolute;top:11px;right:11px;width:18px;height:18px;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);
+  display:none;align-items:center;justify-content:center;
+  box-shadow:0 1px 4px rgba(0,0,0,.4);
+}
+.swatch-card.active .swatch-check{display:flex}
+.swatch-check svg{display:block}
+
+.colour-entry{display:flex;gap:8px;align-items:stretch}
+.picker-well{
+  position:relative;width:38px;flex-shrink:0;border-radius:var(--radius-sm);
+  border:1px solid var(--border-strong);overflow:hidden;cursor:pointer;
+  transition:border-color .15s;
+}
+.picker-well:hover{border-color:var(--text-faint)}
+.picker-well input[type=color]{
+  position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);
+  border:none;padding:0;cursor:pointer;background:none;
+}
+.hex-wrap{position:relative;flex:1}
+.hex-wrap .hash{
+  position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  font-family:var(--mono);font-size:13px;color:var(--text-faint);pointer-events:none;
+}
+#hexInput{width:100%;padding-left:24px;text-transform:uppercase;letter-spacing:.06em}
+.btn-tint{
+  padding:8px 15px;font-size:12.5px;font-weight:650;font-family:var(--sans);
+  color:var(--accent-ink);background:var(--accent);
+  border:none;border-radius:var(--radius-sm);cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2);
+  transition:filter .15s,transform .1s;
+}
+.btn-tint:hover{filter:brightness(1.12)}
+.btn-tint:active{transform:translateY(1px)}
+.error-text{color:var(--danger);font-size:11.5px;min-height:1.2em;margin-top:7px}
+
+/* ═══ Spectrum ═══ */
+.spectrum-section{margin-top:4px}
+.spectrum-row-labels{
+  display:flex;justify-content:space-between;
+  font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-faint);margin-bottom:6px;
+}
+.spectrum-wrap{position:relative;height:38px;user-select:none;touch-action:none}
+.spectrum-bar{
+  position:absolute;left:0;right:0;top:9px;bottom:9px;border-radius:20px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.09), inset 0 2px 4px rgba(0,0,0,.35);
+}
+.sp-handle{
+  position:absolute;top:50%;transform:translate(-50%,-50%);
+  width:26px;height:26px;border-radius:50%;
+  border:2.5px solid #fff;
+  box-shadow:0 2px 8px rgba(0,0,0,.55);
+  cursor:grab;display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);
+  z-index:2;touch-action:none;
+  transition:box-shadow .15s;
+}
+.sp-handle:hover{box-shadow:0 2px 10px rgba(0,0,0,.65), 0 0 0 4px rgba(255,255,255,.08)}
 .sp-handle:active{cursor:grabbing}
+.spectrum-hint{font-size:11px;color:var(--text-faint);margin-top:8px}
 
-/* ── Section B: options ── */
-.options-row{display:flex;gap:3rem;flex-wrap:wrap;align-items:center}
-.opt-label{display:flex;align-items:center;gap:.5rem;font-size:.9rem}
-.opt-label span{color:#666;font-size:.8rem}
-.opt-num{width:72px;padding:.35rem;border:1.5px solid #ccc;border-radius:5px;font-size:.9rem;text-align:center}
-.opt-num:focus{outline:none;border-color:#156082}
-.layer-heights{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1rem;align-items:flex-end}
-.lh-group{display:flex;flex-direction:column;align-items:center;gap:.3rem}
-.lh-dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);flex-shrink:0}
-.lh-input{width:64px;padding:.3rem;border:1.5px solid #ccc;border-radius:4px;font-size:.82rem;text-align:center}
-.lh-input:focus{outline:none;border-color:#156082}
-.lh-unit{font-size:.7rem;color:#999}
+/* ═══ Geometry panel ═══ */
+.geo-row{display:flex;gap:12px}
+.geo-field{flex:1}
+.geo-input-wrap{display:flex;align-items:center;gap:7px}
+.geo-input-wrap .unit{font-size:11px;color:var(--text-faint);font-family:var(--mono)}
+.stepper{display:flex;align-items:stretch;border:1px solid var(--border-strong);border-radius:var(--radius-sm);overflow:hidden;background:var(--bg-inset)}
+.stepper button{
+  width:30px;border:none;background:transparent;color:var(--text-dim);
+  font-size:15px;cursor:pointer;font-family:var(--mono);
+  transition:background .12s,color .12s;
+}
+.stepper button:hover{background:var(--bg-panel);color:var(--text)}
+.stepper input{
+  width:44px;border:none;background:transparent;text-align:center;
+  font-family:var(--mono);font-size:13px;color:var(--text);padding:8px 0;
+}
+.stepper input:focus{outline:none}
+.stepper:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 
-/* ── Section C: shapes ── */
-.shapes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
-.shape-cell{display:flex;flex-direction:column;align-items:center;gap:.5rem}
-.shape-preview{width:100%;border:1px solid #e4e4e4;border-radius:5px;overflow:hidden;background:#fafafa;line-height:0}
+.layer-heights{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.layer-heights:empty{margin-top:0}
+.lh-group{
+  display:flex;align-items:center;gap:10px;
+  background:var(--bg-inset);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:7px 10px;
+}
+.lh-dot{
+  width:22px;height:22px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14), 0 1px 3px rgba(0,0,0,.3);
+}
+.lh-label{font-size:11.5px;color:var(--text-dim);flex:1}
+.lh-input{
+  width:60px;padding:5px 6px;text-align:center;
+  font-family:var(--mono);font-size:12.5px;color:var(--text);
+  background:var(--bg-panel);border:1px solid var(--border-strong);border-radius:5px;
+  -moz-appearance:textfield;
+  transition:border-color .15s, box-shadow .15s;
+}
+.lh-input::-webkit-outer-spin-button,.lh-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.lh-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.lh-unit{font-size:10.5px;color:var(--text-faint);font-family:var(--mono)}
+
+/* ═══ Gallery ═══ */
+.gallery-head{
+  display:flex;align-items:baseline;gap:10px;margin-bottom:14px;padding:0 2px;
+}
+.gallery-head h2{font-size:15px;font-weight:650;letter-spacing:-.01em}
+.gallery-head .count{font-size:11.5px;color:var(--text-faint);font-family:var(--mono)}
+.shapes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.shape-cell{
+  background:linear-gradient(180deg,var(--bg-panel),var(--bg-raised));
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+  box-shadow:var(--shadow-1);
+  transition:border-color .18s, box-shadow .18s, transform .18s;
+}
+.shape-cell:hover{
+  border-color:var(--border-strong);
+  box-shadow:var(--shadow-2);
+  transform:translateY(-2px);
+}
+.shape-preview{
+  background:var(--checker);
+  line-height:0;
+  border-bottom:1px solid var(--border);
+}
 .shape-preview svg{width:100%;height:auto;display:block}
-.shape-name{font-size:.78rem;color:#666;text-align:center;font-weight:500}
-.dl-btns{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center}
-.dl-btn{padding:.22rem .65rem;font-size:.78rem;border:1.5px solid #bbb;border-radius:4px;background:#fff;cursor:pointer;transition:all .12s}
-.dl-btn:hover{background:#156082;color:#fff;border-color:#156082}
-.dl-btn:disabled{opacity:.5;cursor:wait}
-.dl-expand{background:#f5f5f5;border-color:#ddd;padding:.22rem .5rem}
-.dl-extra{display:none;flex-wrap:wrap;gap:.4rem;justify-content:center;margin-top:.25rem}
-.dl-extra.open{display:flex}
+.shape-cell-body{padding:11px 12px 12px}
+.shape-cell-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.shape-name{font-size:12.5px;font-weight:600;color:var(--text)}
+.btn-expand{
+  width:24px;height:24px;border-radius:6px;border:1px solid transparent;
+  background:transparent;color:var(--text-faint);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .13s;
+}
+.btn-expand:hover{background:var(--bg-inset);color:var(--text);border-color:var(--border)}
+.btn-expand svg{display:block;transition:transform .2s}
+.btn-expand.open svg{transform:rotate(180deg)}
+.dl-btns{display:flex;gap:6px}
+.dl-btn{
+  flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  padding:6px 8px;font-size:11.5px;font-weight:600;font-family:var(--sans);
+  color:var(--text-dim);background:var(--bg-inset);
+  border:1px solid var(--border-strong);border-radius:6px;cursor:pointer;
+  transition:all .13s;white-space:nowrap;
+}
+.dl-btn:hover{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.dl-btn:disabled{opacity:.45;cursor:wait}
+.dl-btn svg{flex-shrink:0}
+.dl-extra{
+  display:none;grid-template-columns:1fr 1fr;gap:6px;
+  margin-top:8px;padding-top:9px;border-top:1px dashed var(--border);
+}
+.dl-extra.open{display:grid}
+.dl-extra .dl-btn{flex:initial}
 
-/* ── Section D: custom wave ── */
-.wave-controls{display:flex;flex-direction:column;gap:.8rem;margin-bottom:1rem}
-.wave-label{display:flex;align-items:center;gap:.7rem;font-size:.88rem}
-.wave-label input[type=range]{flex:1;max-width:260px;accent-color:#156082}
-.wave-val{font-family:monospace;font-size:.85rem;color:#156082;min-width:2.5em}
-.wave-preview{border:1px solid #e4e4e4;border-radius:5px;overflow:hidden;background:#fafafa;line-height:0;margin-bottom:.8rem}
-.wave-preview svg{width:100%;height:auto;display:block}
-.wave-dl{display:flex;gap:.5rem}
+/* ═══ Custom wave ═══ */
+.wave-panel{margin-top:20px}
+.wave-body{display:grid;grid-template-columns:236px 1fr;gap:18px;align-items:start}
+.wave-controls{display:flex;flex-direction:column;gap:16px}
+.slider-field{display:flex;flex-direction:column;gap:7px}
+.slider-head{display:flex;align-items:baseline;justify-content:space-between}
+.slider-head label{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint)}
+.slider-val{
+  font-family:var(--mono);font-size:12px;color:var(--text);
+  background:var(--bg-inset);border:1px solid var(--border);
+  border-radius:5px;padding:2px 8px;
+}
+.slider-val span{color:var(--text-faint);font-size:10.5px}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:22px;
+  background:transparent;cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:5px;border-radius:3px;
+  background:linear-gradient(to right,var(--accent) var(--fill,50%),var(--border-strong) var(--fill,50%));
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:16px;height:16px;border-radius:50%;margin-top:-5.5px;
+  background:#fff;border:none;
+  box-shadow:0 1px 4px rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.2);
+  transition:transform .12s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+input[type=range]::-moz-range-track{
+  height:5px;border-radius:3px;background:var(--border-strong);
+}
+input[type=range]::-moz-range-progress{height:5px;border-radius:3px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;border-radius:50%;background:#fff;border:none;
+  box-shadow:0 1px 4px rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.2);
+}
+input[type=range]:focus{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 1px 4px rgba(0,0,0,.5), 0 0 0 3px var(--accent-soft)}
+.wave-dl{display:flex;gap:6px}
+.wave-stage{
+  background:var(--checker);
+  border:1px solid var(--border);border-radius:var(--radius-sm);
+  overflow:hidden;line-height:0;
+}
+.wave-stage svg{width:100%;height:auto;display:block}
 
-@media(max-width:600px){
+/* ═══ Footer ═══ */
+.footnote{
+  margin-top:26px;text-align:center;
+  font-size:11px;color:var(--text-faint);
+}
+.footnote code{font-family:var(--mono);color:var(--text-dim)}
+
+/* ═══ Toast ═══ */
+.toast-zone{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;gap:8px;z-index:99;pointer-events:none;
+}
+.toast{
+  display:flex;align-items:center;gap:9px;
+  background:var(--bg-panel);border:1px solid var(--border-strong);
+  color:var(--text);font-size:12.5px;font-weight:550;
+  padding:10px 16px;border-radius:9px;
+  box-shadow:var(--shadow-2);
+  animation:toast-in .22s cubic-bezier(.2,.9,.3,1.2);
+}
+.toast.out{animation:toast-out .25s ease forwards}
+.toast .tick{color:var(--accent)}
+.toast.err .tick{color:var(--danger)}
+@keyframes toast-in{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toast-out{to{opacity:0;transform:translateY(8px)}}
+
+/* ═══ Entrance ═══ */
+@media (prefers-reduced-motion:no-preference){
+  .rail .panel,.shape-cell,.wave-panel{animation:rise-in .45s cubic-bezier(.2,.8,.3,1) backwards}
+  .shape-cell:nth-child(1){animation-delay:.03s}.shape-cell:nth-child(2){animation-delay:.06s}
+  .shape-cell:nth-child(3){animation-delay:.09s}.shape-cell:nth-child(4){animation-delay:.12s}
+  .shape-cell:nth-child(5){animation-delay:.15s}.shape-cell:nth-child(6){animation-delay:.18s}
+  .shape-cell:nth-child(7){animation-delay:.21s}.shape-cell:nth-child(8){animation-delay:.24s}
+  .shape-cell:nth-child(9){animation-delay:.27s}
+  .rail .panel:nth-child(2){animation-delay:.08s}
+  .wave-panel{animation-delay:.3s}
+  @keyframes rise-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+}
+
+/* ═══ Responsive ═══ */
+@media(max-width:960px){
+  .workspace{grid-template-columns:1fr}
+  .rail{position:static}
+  .wave-body{grid-template-columns:1fr}
+}
+@media(max-width:640px){
   .shapes-grid{grid-template-columns:1fr 1fr}
-  .colour-row{gap:1rem}
-  .download-block{margin-left:0}
+  .topbar{flex-wrap:wrap}
+}
+@media(max-width:420px){
+  .shapes-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
+<div class="app">
 
-<!-- ── Section A: Edit Colour ── -->
-<div class="card">
-  <h2>Edit colour</h2>
-  <div class="colour-row">
-    <div class="colour-block">
-      <div class="colour-swatch" id="swatchMain"></div>
-      <div class="colour-hex" id="hexMain">#156082</div>
-      <button class="sel-btn active" id="selMain" onclick="selectColour('main')">select</button>
+  <!-- ═══ Top bar ═══ -->
+  <header class="topbar">
+    <div class="logo" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M1 14 Q 5.5 6 10 10 T 19 8 V 17 H 1 Z" fill="rgba(255,255,255,.92)"/>
+      </svg>
     </div>
-    <div class="colour-block">
-      <div class="colour-swatch" id="swatchTinted"></div>
-      <div class="colour-hex" id="hexTinted">#e9f6fb</div>
-      <button class="sel-btn" id="selTinted" onclick="selectColour('tinted')">select</button>
+    <div class="brand">
+      <h1>Rise SVG Maker</h1>
+      <p>Shape divider studio for Articulate Rise</p>
     </div>
-    <div class="colour-block download-block">
-      <span>Download whole pack</span>
-      <button class="dl-pack-btn" id="dlPackBtn" onclick="downloadZip()">&#8595; ZIP</button>
-    </div>
-  </div>
-  <div class="input-row">
-    <input type="color" id="colorPicker" value="#156082">
-    <span class="hash">#</span>
-    <input type="text" id="hexInput" maxlength="6" placeholder="156082" value="156082">
-    <button id="tintBtn" onclick="calculateTint()">Tint</button>
-  </div>
-  <div class="error-text" id="errorText"></div>
+    <div class="topbar-spacer"></div>
+    <button class="btn-zip" id="dlPackBtn" onclick="downloadZip()">
+      <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v8m0 0L4 6m3 3 3-3M2 12h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="dlPackLabel">Export all · ZIP</span>
+    </button>
+  </header>
 
-  <!-- Spectrum bar -->
-  <div class="spectrum-section">
-    <div class="spectrum-row-labels"><span>Main colour &#9664;</span><span>&#9654; White</span></div>
-    <div class="spectrum-wrap" id="spectrumWrap">
-      <div class="spectrum-bar" id="spectrumBar"></div>
-    </div>
+  <div class="workspace">
+
+    <!-- ═══ Control rail ═══ -->
+    <aside class="rail">
+
+      <!-- Colour -->
+      <section class="panel">
+        <div class="panel-head"><span class="panel-title">Brand colour</span></div>
+        <div class="panel-body">
+          <div class="swatch-pair">
+            <button class="swatch-card active" id="selMain" onclick="selectColour('main')" type="button">
+              <div class="swatch-fill" id="swatchMain"></div>
+              <div class="swatch-meta">
+                <span class="swatch-name">Main</span>
+                <span class="swatch-hex" id="hexMain">#156082</span>
+              </div>
+              <span class="swatch-check"><svg width="9" height="9" viewBox="0 0 10 10" fill="none"><path d="M1.5 5.5 4 8l4.5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+            <button class="swatch-card" id="selTinted" onclick="selectColour('tinted')" type="button">
+              <div class="swatch-fill" id="swatchTinted"></div>
+              <div class="swatch-meta">
+                <span class="swatch-name">Tint 90%</span>
+                <span class="swatch-hex" id="hexTinted">#E9F6FB</span>
+              </div>
+              <span class="swatch-check"><svg width="9" height="9" viewBox="0 0 10 10" fill="none"><path d="M1.5 5.5 4 8l4.5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+          </div>
+          <div class="colour-entry">
+            <div class="picker-well"><input type="color" id="colorPicker" value="#156082" aria-label="Colour picker"></div>
+            <div class="hex-wrap">
+              <span class="hash">#</span>
+              <input type="text" class="txt-input" id="hexInput" maxlength="6" placeholder="156082" value="156082" spellcheck="false" autocomplete="off" aria-label="Hex colour code">
+            </div>
+            <button class="btn-tint" id="tintBtn" onclick="calculateTint()">Apply</button>
+          </div>
+          <div class="error-text" id="errorText"></div>
+
+          <div class="spectrum-section">
+            <div class="spectrum-row-labels"><span>◀ Base</span><span>White ▶</span></div>
+            <div class="spectrum-wrap" id="spectrumWrap">
+              <div class="spectrum-bar" id="spectrumBar"></div>
+            </div>
+            <p class="spectrum-hint">Drag a handle to set each layer's colour between the base and white.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Geometry -->
+      <section class="panel">
+        <div class="panel-head"><span class="panel-title">Geometry</span></div>
+        <div class="panel-body">
+          <div class="geo-row">
+            <div class="geo-field">
+              <label class="field-label" for="optHeight">Height</label>
+              <div class="geo-input-wrap">
+                <input type="number" class="num-input" id="optHeight" value="150" min="50" max="500" step="10">
+                <span class="unit">px</span>
+              </div>
+            </div>
+            <div class="geo-field">
+              <label class="field-label" for="optLayers">Layers</label>
+              <div class="stepper">
+                <button type="button" id="layersMinus" aria-label="Fewer layers">−</button>
+                <input type="number" id="optLayers" value="1" min="1" max="5" step="1" aria-label="Number of layers">
+                <button type="button" id="layersPlus" aria-label="More layers">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="layer-heights" id="layerHeights"></div>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- ═══ Main column ═══ -->
+    <main>
+      <div class="gallery-head">
+        <h2>Shape library</h2>
+        <span class="count">9 profiles · 1920 px · SVG + PNG</span>
+      </div>
+      <div class="shapes-grid" id="shapesGrid"></div>
+
+      <!-- Custom wave -->
+      <section class="panel wave-panel">
+        <div class="panel-head">
+          <span class="panel-title">Custom wave</span>
+          <div class="wave-dl">
+            <button class="dl-btn" onclick="downloadCustom('svg')">SVG</button>
+            <button class="dl-btn" onclick="downloadCustom('png')">PNG</button>
+          </div>
+        </div>
+        <div class="panel-body wave-body">
+          <div class="wave-controls">
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="waveAmp">Amplitude</label>
+                <span class="slider-val"><b id="ampVal">30</b> <span>px</span></span>
+              </div>
+              <input type="range" id="waveAmp" min="0" max="75" value="30">
+            </div>
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="waveFreq">Frequency</label>
+                <span class="slider-val"><b id="freqVal">3</b> <span>cycles</span></span>
+              </div>
+              <input type="range" id="waveFreq" min="1" max="10" value="3">
+            </div>
+          </div>
+          <div class="wave-stage" id="wavePreview"></div>
+        </div>
+      </section>
+
+      <p class="footnote">All exports are 1920&thinsp;px wide with transparent backgrounds · combined files stack the top and bottom edges · paste this whole file into a Rise <code>code block</code> to run it in-course.</p>
+    </main>
+
   </div>
 </div>
 
-<!-- ── Section B: Options ── -->
-<div class="card">
-  <h2>Options</h2>
-  <div class="options-row">
-    <label class="opt-label">
-      Height
-      <input type="number" class="opt-num" id="optHeight" value="150" min="50" max="500" step="10">
-      <span>px</span>
-    </label>
-    <label class="opt-label">
-      Layers
-      <input type="number" class="opt-num" id="optLayers" value="1" min="1" max="5" step="1">
-    </label>
-  </div>
-  <div class="layer-heights" id="layerHeights"></div>
-</div>
-
-<!-- ── Section C: Shapes ── -->
-<div class="card">
-  <h2>Shapes</h2>
-  <div class="shapes-grid" id="shapesGrid"></div>
-</div>
-
-<!-- ── Section D: Custom Wave ── -->
-<div class="card">
-  <h2>V2 Custom Wave</h2>
-  <div class="wave-controls">
-    <label class="wave-label">
-      Amplitude
-      <input type="range" id="waveAmp" min="0" max="75" value="30">
-      <span class="wave-val" id="ampVal">30</span>px
-    </label>
-    <label class="wave-label">
-      Frequency
-      <input type="range" id="waveFreq" min="1" max="10" value="3">
-      <span class="wave-val" id="freqVal">3</span>
-    </label>
-  </div>
-  <div class="wave-preview" id="wavePreview"></div>
-  <div class="wave-dl">
-    <button class="dl-btn" onclick="downloadCustom('svg')">svg</button>
-    <button class="dl-btn" onclick="downloadCustom('png')">png</button>
-  </div>
-</div>
+<div class="toast-zone" id="toastZone"></div>
 
 <script>
 // ═══════════════════════════════════════════════════════════════
@@ -279,6 +659,24 @@ function lerpColour(hex1,hex2,t){
     g:Math.round(c1.g+(c2.g-c1.g)*t),
     b:Math.round(c1.b+(c2.b-c1.b)*t)
   });
+}
+function _luminance(hex){
+  const{r,g,b}=hexToRgb(hex);
+  return(0.2126*r+0.7152*g+0.0722*b)/255;
+}
+
+// The whole UI accent follows the chosen brand colour.
+// Very dark or very light picks get nudged toward a usable mid-tone.
+function applyAccent(){
+  let ui=state.mainHex;
+  const lum=_luminance(ui);
+  if(lum<0.16)ui=lerpColour(ui,'#ffffff',0.35);
+  else if(lum>0.86)ui=lerpColour(ui,'#000000',0.3);
+  const{r,g,b}=hexToRgb(ui);
+  const root=document.documentElement.style;
+  root.setProperty('--accent',ui);
+  root.setProperty('--accent-soft',`rgba(${r},${g},${b},.16)`);
+  root.setProperty('--accent-ink',_luminance(ui)>0.62?'#0d1013':'#ffffff');
 }
 
 // Recompute each layer's .colour from its specPct relative to the current base
@@ -413,30 +811,37 @@ function buildSVG(id,variant,H,layerDefs,numLayers){
 // ═══════════════════════════════════════════════════════════════
 // 6. SHAPES GRID
 // ═══════════════════════════════════════════════════════════════
+const ICON_DL='<svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M7 1v8m0 0L4 6m3 3 3-3M2 12h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_CHEV='<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
 function initGrid(){
   document.getElementById('shapesGrid').innerHTML=SHAPES.map(s=>`
     <div class="shape-cell" id="cell-${s.id}">
       <div class="shape-preview" id="prev-${s.id}"></div>
-      <div class="shape-name">${s.label}</div>
-      <div class="dl-btns">
-        <button class="dl-btn" id="btn-svg-${s.id}" onclick="downloadShape('${s.id}','svg','combined')">svg</button>
-        <button class="dl-btn" id="btn-png-${s.id}" onclick="downloadShape('${s.id}','png','combined')">png</button>
-        <button class="dl-btn dl-expand" onclick="toggleExpand('${s.id}')" title="Top / bottom halves">&#9660;</button>
-      </div>
-      <div class="dl-extra" id="extra-${s.id}">
-        <button class="dl-btn" onclick="downloadShape('${s.id}','svg','top')">svg &#8593;</button>
-        <button class="dl-btn" onclick="downloadShape('${s.id}','png','top')">png &#8593;</button>
-        <button class="dl-btn" onclick="downloadShape('${s.id}','svg','bottom')">svg &#8595;</button>
-        <button class="dl-btn" onclick="downloadShape('${s.id}','png','bottom')">png &#8595;</button>
+      <div class="shape-cell-body">
+        <div class="shape-cell-head">
+          <span class="shape-name">${s.label}</span>
+          <button class="btn-expand" onclick="toggleExpand('${s.id}')" title="Top / bottom halves" aria-label="Show top and bottom half downloads">${ICON_CHEV}</button>
+        </div>
+        <div class="dl-btns">
+          <button class="dl-btn" id="btn-svg-${s.id}" onclick="downloadShape('${s.id}','svg','combined')">${ICON_DL}SVG</button>
+          <button class="dl-btn" id="btn-png-${s.id}" onclick="downloadShape('${s.id}','png','combined')">${ICON_DL}PNG</button>
+        </div>
+        <div class="dl-extra" id="extra-${s.id}">
+          <button class="dl-btn" onclick="downloadShape('${s.id}','svg','top')">SVG · top</button>
+          <button class="dl-btn" onclick="downloadShape('${s.id}','png','top')">PNG · top</button>
+          <button class="dl-btn" onclick="downloadShape('${s.id}','svg','bottom')">SVG · bottom</button>
+          <button class="dl-btn" onclick="downloadShape('${s.id}','png','bottom')">PNG · bottom</button>
+        </div>
       </div>
     </div>`).join('');
 }
 
 function toggleExpand(id){
   const el=document.getElementById('extra-'+id);
-  const btn=document.querySelector('#cell-'+id+' .dl-expand');
+  const btn=document.querySelector('#cell-'+id+' .btn-expand');
   const open=el.classList.toggle('open');
-  btn.innerHTML=open?'&#9650;':'&#9660;';
+  btn.classList.toggle('open',open);
 }
 
 function renderAllShapes(){
@@ -455,6 +860,18 @@ function renderAllShapes(){
 // ═══════════════════════════════════════════════════════════════
 // 7. DOWNLOAD UTILITIES
 // ═══════════════════════════════════════════════════════════════
+function toast(msg,isErr){
+  const zone=document.getElementById('toastZone');
+  const el=document.createElement('div');
+  el.className='toast'+(isErr?' err':'');
+  el.innerHTML=`<span class="tick">${isErr
+    ?'<svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.6" stroke="currentColor" stroke-width="1.5"/><path d="M7 4.4v3.1M7 9.6v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+    :'<svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  }</span>${msg}`;
+  zone.appendChild(el);
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),260);},2600);
+}
+
 function _triggerDownload(blob,filename){
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
@@ -490,6 +907,7 @@ async function downloadShape(id,fmt,variant){
   const svgStr=buildSVG(id,variant,H,state.layerDefs,state.layers);
   if(fmt==='svg'){
     _triggerDownload(new Blob([svgStr],{type:'image/svg+xml'}),`${id}-${variant}.svg`);
+    toast(`${id}-${variant}.svg downloaded`);
     return;
   }
   const svgBtn=document.getElementById('btn-svg-'+id);
@@ -498,13 +916,15 @@ async function downloadShape(id,fmt,variant){
   try{
     const pngBlob=await _svgToPngBlob(svgStr,W,svgH);
     _triggerDownload(pngBlob,`${id}-${variant}.png`);
-  }catch(e){console.error(e);alert('PNG export failed — try SVG instead.');}
+    toast(`${id}-${variant}.png downloaded`);
+  }catch(e){console.error(e);toast('PNG export failed — try SVG instead.',true);}
   finally{[svgBtn,pngBtn].forEach(b=>{if(b)b.disabled=false;});}
 }
 
 async function downloadZip(){
   const btn=document.getElementById('dlPackBtn');
-  btn.textContent='Generating…';btn.disabled=true;
+  const label=document.getElementById('dlPackLabel');
+  label.textContent='Generating…';btn.disabled=true;
   const H=state.height;
   const zipFiles=[];
   try{
@@ -522,10 +942,11 @@ async function downloadZip(){
       zipFiles.push({name:'rise-shapes/custom-wave-combined.png',data:new Uint8Array(await wPng.arrayBuffer())});
     }
     _triggerDownload(new Blob([createZip(zipFiles)],{type:'application/zip'}),'rise-shapes.zip');
+    toast('rise-shapes.zip downloaded');
   }catch(e){
-    console.error(e);alert('ZIP export failed: '+e.message);
+    console.error(e);toast('ZIP export failed: '+e.message,true);
   }finally{
-    btn.innerHTML='&#8595; ZIP';btn.disabled=false;
+    label.textContent='Export all · ZIP';btn.disabled=false;
   }
 }
 
@@ -561,12 +982,21 @@ function buildCustomWaveSVG(){
   return`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${svgH}" viewBox="0 0 ${W} ${svgH}"><g>${topPaths.join('')}</g><g>${shifted.join('')}</g></svg>`;
 }
 
+function _syncRangeFill(el){
+  const pct=((el.value-el.min)/(el.max-el.min))*100;
+  el.style.setProperty('--fill',pct+'%');
+}
+
 function renderCustomWave(){
-  const amp=parseInt(document.getElementById('waveAmp').value)||0;
-  const freq=parseInt(document.getElementById('waveFreq').value)||3;
+  const ampEl=document.getElementById('waveAmp');
+  const freqEl=document.getElementById('waveFreq');
+  const amp=parseInt(ampEl.value)||0;
+  const freq=parseInt(freqEl.value)||3;
   document.getElementById('ampVal').textContent=amp;
   document.getElementById('freqVal').textContent=freq;
-  document.getElementById('waveAmp').max=Math.floor(state.height/2);
+  ampEl.max=Math.floor(state.height/2);
+  _syncRangeFill(ampEl);
+  _syncRangeFill(freqEl);
   const svg=buildCustomWaveSVG();
   const el=document.getElementById('wavePreview');
   el.innerHTML=svg
@@ -579,12 +1009,14 @@ async function downloadCustom(fmt){
   const H=state.height;
   if(fmt==='svg'){
     _triggerDownload(new Blob([svg],{type:'image/svg+xml'}),'custom-wave-combined.svg');
+    toast('custom-wave-combined.svg downloaded');
     return;
   }
   try{
     const blob=await _svgToPngBlob(svg,W,H*2);
     _triggerDownload(blob,'custom-wave-combined.png');
-  }catch(e){alert('PNG export failed.');}
+    toast('custom-wave-combined.png downloaded');
+  }catch(e){toast('PNG export failed.',true);}
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -656,7 +1088,8 @@ function updateLayerHeightInputs(){
     grp.className='lh-group';
     grp.innerHTML=
       `<div class="lh-dot" id="lh-dot-${i}" style="background:${d.colour}">${i+1}</div>`+
-      `<input class="lh-input" id="lh-input-${i}" type="number" value="${px}" min="1" max="${state.height}" step="1">`+
+      `<span class="lh-label">Layer ${i+1} peak</span>`+
+      `<input class="lh-input" id="lh-input-${i}" type="number" value="${px}" min="1" max="${state.height}" step="1" aria-label="Layer ${i+1} peak height">`+
       `<span class="lh-unit">px</span>`;
     container.appendChild(grp);
   }
@@ -714,6 +1147,7 @@ function calculateTint(){
   hexMainEl.textContent=state.mainHex;
   hexTintedEl.textContent=state.tintedHex;
   colorPickerEl.value=state.mainHex;
+  applyAccent();
   // Layer 1 always anchored to the base colour
   state.layerDefs[0].specPct=0;
   refreshLayerColours();
@@ -747,9 +1181,9 @@ heightEl.addEventListener('change',()=>{
   renderAllShapes();
 });
 
-layersEl.addEventListener('change',()=>{
+function _setLayers(n){
   const prev=state.layers;
-  state.layers=Math.max(1,Math.min(5,parseInt(layersEl.value)||1));
+  state.layers=Math.max(1,Math.min(5,n||1));
   layersEl.value=state.layers;
   // Initialise any new layers that haven't been configured yet
   if(state.layers>prev){
@@ -763,7 +1197,11 @@ layersEl.addEventListener('change',()=>{
   updateSpectrumUI();
   updateLayerHeightInputs();
   renderAllShapes();
-});
+}
+
+layersEl.addEventListener('change',()=>_setLayers(parseInt(layersEl.value)));
+document.getElementById('layersMinus').addEventListener('click',()=>_setLayers(state.layers-1));
+document.getElementById('layersPlus').addEventListener('click',()=>_setLayers(state.layers+1));
 
 document.getElementById('waveAmp').addEventListener('input',renderCustomWave);
 document.getElementById('waveFreq').addEventListener('input',renderCustomWave);
