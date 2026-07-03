@@ -454,6 +454,29 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 1px 4px rgba(
   overflow:hidden;line-height:0;
 }
 .wave-stage svg{width:100%;height:auto;display:block;transition:width .25s,margin .25s}
+.wave-chips-wrap{margin-top:18px;padding-top:16px;border-top:1px dashed var(--border)}
+.wave-chips-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.wave-chips{display:flex;flex-wrap:wrap;gap:10px}
+.wave-chip{
+  position:relative;width:104px;cursor:pointer;text-align:left;font-family:inherit;
+  background:var(--bg-inset);border:1px solid var(--border);border-radius:8px;
+  overflow:hidden;transition:border-color .13s;
+}
+.wave-chip:hover{border-color:var(--text-faint)}
+.wave-chip-thumb{background:var(--checker);height:34px;line-height:0;border-bottom:1px solid var(--border)}
+.wave-chip-thumb svg{width:100%;height:100%;display:block}
+.wave-chip-meta{
+  display:block;padding:5px 7px;font-size:9.5px;color:var(--text-dim);font-family:var(--mono);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.wave-chip-x{
+  position:absolute;top:4px;right:4px;width:16px;height:16px;border-radius:50%;
+  background:rgba(13,16,19,.85);border:1px solid var(--border-strong);color:var(--text-dim);
+  font-size:10px;line-height:1;display:none;align-items:center;justify-content:center;cursor:pointer;
+}
+.wave-chip:hover .wave-chip-x{display:flex}
+.wave-chip-x:hover{color:var(--danger);border-color:var(--danger)}
+.wave-chips-empty{font-size:11.5px;color:var(--text-faint)}
 
 /* ═══ Footer ═══ */
 .footnote{
@@ -712,36 +735,45 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 1px 4px rgba(
             <button class="dl-btn" onclick="downloadCustom('png')">PNG</button>
           </div>
         </div>
-        <div class="panel-body wave-body">
-          <div class="wave-controls">
-            <div class="slider-field">
-              <div class="slider-head">
-                <label for="waveAmp">Amplitude</label>
-                <span class="slider-val"><b id="ampVal">30</b> <span>px</span></span>
-              </div>
-              <input type="range" id="waveAmp" min="0" max="75" value="30">
-            </div>
-            <div class="slider-field">
-              <div class="slider-head">
-                <label for="waveFreq">Frequency</label>
-                <span class="slider-val"><b id="freqVal">3</b> <span>cycles</span></span>
-              </div>
-              <input type="range" id="waveFreq" min="1" max="10" value="3">
-            </div>
-            <div class="slider-field">
-              <div class="slider-head">
-                <label for="waveIrr">Irregularity</label>
-                <div class="slider-head-right">
-                  <span class="slider-val"><b id="irrVal">0</b><span>%</span></span>
-                  <button class="btn-seed" id="reseedBtn" onclick="reseedWave()" title="Re-roll the organic variation pattern" aria-label="Re-roll wave variation">
-                    <svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M11.5 2.5v3h-3M2.5 11.5v-3h3M11.7 5.5a5 5 0 0 0-8.4-2.2M2.3 8.5a5 5 0 0 0 8.4 2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                  </button>
+        <div class="panel-body">
+          <div class="wave-body">
+            <div class="wave-controls">
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="waveAmp">Amplitude</label>
+                  <span class="slider-val"><b id="ampVal">30</b> <span>px</span></span>
                 </div>
+                <input type="range" id="waveAmp" min="0" max="75" value="30">
               </div>
-              <input type="range" id="waveIrr" min="0" max="100" value="0">
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="waveFreq">Frequency</label>
+                  <span class="slider-val"><b id="freqVal">3</b> <span>cycles</span></span>
+                </div>
+                <input type="range" id="waveFreq" min="1" max="10" value="3">
+              </div>
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="waveIrr">Irregularity</label>
+                  <div class="slider-head-right">
+                    <span class="slider-val"><b id="irrVal">0</b><span>%</span></span>
+                    <button class="btn-seed" id="reseedBtn" onclick="reseedWave()" title="Re-roll the organic variation pattern" aria-label="Re-roll wave variation">
+                      <svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M11.5 2.5v3h-3M2.5 11.5v-3h3M11.7 5.5a5 5 0 0 0-8.4-2.2M2.3 8.5a5 5 0 0 0 8.4 2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <input type="range" id="waveIrr" min="0" max="100" value="0">
+              </div>
             </div>
+            <div class="wave-stage" id="wavePreview"></div>
           </div>
-          <div class="wave-stage" id="wavePreview"></div>
+          <div class="wave-chips-wrap">
+            <div class="wave-chips-head">
+              <span class="field-label" style="margin:0">Saved waves</span>
+              <button class="btn-mini" onclick="saveWave()">+ Save current</button>
+            </div>
+            <div class="wave-chips" id="waveChips"></div>
+          </div>
         </div>
       </section>
 
@@ -833,6 +865,7 @@ const state={
   backdrop:{on:false,top:'#FFFFFF',bottom:'#FFFFFF'},
   waveSeed:1234,
   palette:[],
+  waves:[],
   prefix:'',
   noprocess:false,
   pngScale:1
@@ -1038,8 +1071,8 @@ function _gradientDefs(gid,layerDefs,numLayers){
   return defs;
 }
 
-function _layerFill(gid,edge,i,colour){
-  return state.gradient?`url(#${gid}-${edge}${i})`:colour;
+function _layerFill(gid,edge,i,colour,useGradient){
+  return useGradient?`url(#${gid}-${edge}${i})`:colour;
 }
 
 // variant: 'top' | 'bottom' | 'combined'
@@ -1053,8 +1086,8 @@ function buildSVG(id,variant,H,layerDefs,numLayers){
     const d=layerDefs[i];
     const peakHeight=Math.max(1,Math.round(d.peakPct*H));
     const{top,bot}=getShapePaths(id,H,peakHeight);
-    topPaths.push(`<path d="${top}" fill="${_layerFill(gid,'t',i,d.colour)}"/>`);
-    botPaths.push(`<path d="${bot}" fill="${_layerFill(gid,'b',i,d.colour)}"/>`);
+    topPaths.push(`<path d="${top}" fill="${_layerFill(gid,'t',i,d.colour,state.gradient)}"/>`);
+    botPaths.push(`<path d="${bot}" fill="${_layerFill(gid,'b',i,d.colour,state.gradient)}"/>`);
   }
 
   let inner='';
@@ -1275,55 +1308,76 @@ async function downloadZip(){
 // ═══════════════════════════════════════════════════════════════
 // 8. CUSTOM WAVE
 // ═══════════════════════════════════════════════════════════════
-function buildCustomWaveSVG(){
-  const amp=parseInt(document.getElementById('waveAmp').value)||0;
-  const freq=parseInt(document.getElementById('waveFreq').value)||3;
-  const irr=(parseInt(document.getElementById('waveIrr').value)||0)/125; // 0 … 0.8
-  const H=state.height;
+// Pure renderer: takes an explicit parameter object so it can draw either the
+// live editor state or an arbitrary saved-wave snapshot without touching globals.
+function _buildWaveSVGCore(p){
+  const H=p.height;
   const svgH=H*2;
   const gid='g-custom-wave';
   const topPaths=[],botPaths=[];
-  refreshLayerColours();
 
-  // Deterministic organic envelope: two low-frequency sines seeded from waveSeed.
+  // Deterministic organic envelope: two low-frequency sines seeded from p.seed.
   // env(x) stays in [1-irr, 1] so amplitude never exceeds the slider value.
-  const rng=mulberry32(state.waveSeed);
+  const rng=mulberry32(p.seed);
   const e1=1+Math.floor(rng()*2),p1=rng()*Math.PI*2;
   const e2=2+Math.floor(rng()*3),p2=rng()*Math.PI*2;
-  const env=x=>1-irr*(
+  const env=x=>1-p.irr*(
     0.5*(0.5+0.5*Math.sin(2*Math.PI*e1*x/W+p1))+
     0.5*(0.5+0.5*Math.sin(2*Math.PI*e2*x/W+p2))
   );
 
-  for(let i=state.layers-1;i>=0;i--){
-    const d=state.layerDefs[i];
+  for(let i=p.layers-1;i>=0;i--){
+    const d=p.layerDefs[i];
     // Scale amp proportionally to each layer's peakPct relative to layer 0,
     // clamped to the canvas height so a tiny layer-0 peak can't blow other layers off-canvas
-    const baseP=Math.max(0.01,state.layerDefs[0].peakPct);
-    const scaledAmp=Math.min(amp*(d.peakPct/baseP),H);
+    const baseP=Math.max(0.01,p.layerDefs[0].peakPct);
+    const scaledAmp=Math.min(p.amp*(d.peakPct/baseP),H);
     const steps=240;
     const tPts=[],bPts=[];
     for(let j=0;j<=steps;j++){
       const x=(j/steps)*W;
-      const t=(1-Math.cos(2*Math.PI*freq*x/W))/2;
+      const t=(1-Math.cos(2*Math.PI*p.freq*x/W))/2;
       const a=scaledAmp*env(x);
       tPts.push(`L ${x.toFixed(1)},${(H-a*t).toFixed(2)}`);
       bPts.push(`L ${x.toFixed(1)},${(a*t).toFixed(2)}`);
     }
-    topPaths.push(`<path d="M 0,${H} ${tPts.join(' ')} Z" fill="${_layerFill(gid,'t',i,d.colour)}"/>`);
-    botPaths.push(`<path d="M 0,0 ${bPts.join(' ')} Z" fill="${_layerFill(gid,'b',i,d.colour)}"/>`);
+    topPaths.push(`<path d="M 0,${H} ${tPts.join(' ')} Z" fill="${_layerFill(gid,'t',i,d.colour,p.gradient)}"/>`);
+    botPaths.push(`<path d="M 0,0 ${bPts.join(' ')} Z" fill="${_layerFill(gid,'b',i,d.colour,p.gradient)}"/>`);
   }
 
-  const shifted=botPaths.map(p=>p.replace('<path ','<path transform="translate(0,'+H+')" '));
+  const shifted=botPaths.map(pp=>pp.replace('<path ','<path transform="translate(0,'+H+')" '));
   let inner=`<g>${topPaths.join('')}</g><g>${shifted.join('')}</g>`;
-  if(state.flip)inner=`<g transform="translate(${W},0) scale(-1,1)">${inner}</g>`;
+  if(p.flip)inner=`<g transform="translate(${W},0) scale(-1,1)">${inner}</g>`;
 
   let backdrop='';
-  if(state.backdrop.on){
-    backdrop=`<rect width="${W}" height="${H}" fill="${state.backdrop.top}"/><rect y="${H}" width="${W}" height="${H}" fill="${state.backdrop.bottom}"/>`;
+  if(p.backdrop&&p.backdrop.on){
+    backdrop=`<rect width="${W}" height="${H}" fill="${p.backdrop.top}"/><rect y="${H}" width="${W}" height="${H}" fill="${p.backdrop.bottom}"/>`;
   }
-  const defs=state.gradient?`<defs>${_gradientDefs(gid,state.layerDefs,state.layers)}</defs>`:'';
+  const defs=p.gradient?`<defs>${_gradientDefs(gid,p.layerDefs,p.layers)}</defs>`:'';
   return`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${svgH}" viewBox="0 0 ${W} ${svgH}">${defs}${backdrop}${inner}</svg>`;
+}
+
+function buildCustomWaveSVG(){
+  refreshLayerColours();
+  return _buildWaveSVGCore({
+    height:state.height,layers:state.layers,layerDefs:state.layerDefs,
+    amp:parseInt(document.getElementById('waveAmp').value)||0,
+    freq:parseInt(document.getElementById('waveFreq').value)||3,
+    irr:(parseInt(document.getElementById('waveIrr').value)||0)/125, // 0 … 0.8
+    seed:state.waveSeed,flip:state.flip,gradient:state.gradient,backdrop:state.backdrop
+  });
+}
+
+// Renders a saved-wave snapshot (which stores only specPct/peakPct plus the
+// base colour choice) into a standalone SVG, without touching the live editor state.
+function _waveSVGFromEntry(entry){
+  const base=entry.a==='tinted'?tintColour(entry.m):entry.m;
+  const layerDefs=entry.d.map(([specPct,peakPct])=>({specPct,peakPct,colour:lerpColour(base,'#ffffff',specPct)}));
+  return _buildWaveSVGCore({
+    height:entry.h,layers:entry.l,layerDefs,
+    amp:entry.wa,freq:entry.wf,irr:(entry.wi||0)/125,seed:entry.ws,
+    flip:!!entry.fl,gradient:!!entry.gr,backdrop:{on:false,top:'#FFFFFF',bottom:'#FFFFFF'}
+  });
 }
 
 function _syncRangeFill(el){
@@ -1615,6 +1669,67 @@ function paletteRemove(i){
 }
 
 // ═══════════════════════════════════════════════════════════════
+// 12b. SAVED WAVES
+// ═══════════════════════════════════════════════════════════════
+const MAX_SAVED_WAVES=8;
+
+function _waveSnapshot(){
+  return{
+    m:state.mainHex,a:state.activeColour,
+    h:state.height,l:state.layers,
+    d:state.layerDefs.map(d=>[+d.specPct.toFixed(3),+d.peakPct.toFixed(3)]),
+    wa:parseInt(document.getElementById('waveAmp').value)||0,
+    wf:parseInt(document.getElementById('waveFreq').value)||3,
+    wi:parseInt(document.getElementById('waveIrr').value)||0,
+    ws:state.waveSeed,
+    fl:state.flip?1:0,gr:state.gradient?1:0
+  };
+}
+
+function saveWave(){
+  if(state.waves.length>=MAX_SAVED_WAVES){toast('Saved waves is full ('+MAX_SAVED_WAVES+' max)',true);return;}
+  state.waves=[...state.waves,_waveSnapshot()];
+  renderWaveChips();
+  commit();
+  toast('Wave saved — click it anytime to re-edit');
+}
+
+// Re-applies a saved wave by merging its fields into a fresh full-state
+// snapshot, so backdrop/palette/export settings etc. are left untouched.
+function applyWaveEntry(i){
+  const entry=state.waves[i];
+  if(!entry)return;
+  applyState({...encodeObj(),...entry});
+  commit();
+  toast('Wave loaded — tweak away');
+}
+
+function removeWave(i){
+  state.waves=state.waves.filter((_,j)=>j!==i);
+  renderWaveChips();
+  commit();
+}
+
+function renderWaveChips(){
+  const zone=document.getElementById('waveChips');
+  if(!state.waves.length){
+    zone.innerHTML='<span class="wave-chips-empty">No saved waves yet — dial one in above, then save it to come back and keep editing later.</span>';
+    return;
+  }
+  zone.innerHTML=state.waves.map((entry,i)=>{
+    const svg=_waveSVGFromEntry(entry)
+      .replace('<svg ','<svg preserveAspectRatio="none" ')
+      .replace('width="1920"','width="100%"')
+      .replace(/height="\d+"/,'height="100%"');
+    return`<button class="wave-chip" type="button" onclick="applyWaveEntry(${i})" title="Load this wave back into the editor">
+      <span class="wave-chip-thumb">${svg}</span>
+      <span class="wave-chip-meta">A${entry.wa} · F${entry.wf} · I${entry.wi}</span>
+      <span class="wave-chip-x" onclick="event.stopPropagation();removeWave(${i})" title="Remove saved wave" role="button" aria-label="Remove saved wave">×</span>
+    </button>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
 // 13. OPTIONS WIRING
 // ═══════════════════════════════════════════════════════════════
 const heightEl=document.getElementById('optHeight');
@@ -1759,7 +1874,7 @@ function randomize(){
 // ═══════════════════════════════════════════════════════════════
 function encodeObj(){
   return{
-    v:2,
+    v:3,
     m:state.mainHex,
     a:state.activeColour,
     h:state.height,
@@ -1768,7 +1883,8 @@ function encodeObj(){
     wa:+waveAmpEl.value,wf:+waveFreqEl.value,wi:+waveIrrEl.value,ws:state.waveSeed,
     fl:state.flip?1:0,gr:state.gradient?1:0,
     bo:state.backdrop.on?1:0,bt:state.backdrop.top,bb:state.backdrop.bottom,
-    pa:state.palette,px:state.prefix,np:state.noprocess?1:0,sc:state.pngScale
+    pa:state.palette,px:state.prefix,np:state.noprocess?1:0,sc:state.pngScale,
+    wv:state.waves
   };
 }
 
@@ -1801,6 +1917,7 @@ function applyState(o){
   state.backdrop={on:!!o.bo,top:_validHex(o.bt,'#FFFFFF'),bottom:_validHex(o.bb,'#FFFFFF')};
   state.waveSeed=parseInt(o.ws)||1234;
   state.palette=Array.isArray(o.pa)?o.pa.map(h=>_validHex(h,null)).filter(Boolean).slice(0,8):[];
+  state.waves=Array.isArray(o.wv)?o.wv.filter(e=>e&&typeof e==='object'&&Array.isArray(e.d)).slice(0,MAX_SAVED_WAVES):[];
   state.prefix=typeof o.px==='string'?o.px.slice(0,40):'';
   state.noprocess=!!o.np;
   state.pngScale=+o.sc===2?2:1;
@@ -1838,6 +1955,7 @@ function syncStaticUI(){
   });
   errorTextEl.textContent='';
   renderPalette();
+  renderWaveChips();
   applyAccent();
   refreshLayerColours();
   updateSpectrumUI();
@@ -1898,6 +2016,8 @@ document.addEventListener('keydown',e=>{
 // 17. INIT
 // ═══════════════════════════════════════════════════════════════
 initGrid();
+renderPalette();
+renderWaveChips();
 let _restored=false;
 (function(){
   const m=location.hash.match(/#c=([A-Za-z0-9\-_]+)/);

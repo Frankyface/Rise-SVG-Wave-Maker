@@ -76,6 +76,8 @@ A separate wave builder with:
 - **Irregularity** slider + re-roll button — deterministic, seeded organic variation so the wave stops looking machine-perfect; the same seed always reproduces the same wave (and survives share links)
 - Live preview, SVG/PNG download, and copy-to-clipboard
 
+**Saved waves** — click **+ Save current** to snapshot the whole look (brand colour, layer colours/peaks, height, flip, gradient, and the amplitude/frequency/irregularity/seed sliders) as a thumbnail chip below the wave stage. Click a chip anytime to load it back into the editor and keep tweaking — nothing else on screen changes (your palette, seam backdrop, and export settings are left alone). Up to 8 saved waves, and they travel inside share links just like the palette does.
+
 ### Randomise
 The **Randomise** button generates a fresh composition — layer count, peak heights, colour spread, wave settings, flip — while keeping your brand colour untouched.
 
