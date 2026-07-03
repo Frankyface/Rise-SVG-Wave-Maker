@@ -16,12 +16,13 @@
   --border:#252c33;
   --border-strong:#323b44;
   --text:#e8ecef;
-  --text-dim:#8b97a1;
-  --text-faint:#5a646d;
+  --text-dim:#9aa5af;
+  --text-faint:#7a8590;
   --accent:#2d9cdb;         /* dynamically replaced by the chosen brand colour */
   --accent-soft:rgba(45,156,219,.14);
   --accent-ink:#ffffff;     /* text colour that sits on the accent */
   --danger:#e5544b;
+  --ok:#5fd598;
   --radius:10px;
   --radius-sm:7px;
   --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,Menlo,monospace;
@@ -51,7 +52,7 @@ body{
 
 /* ═══ Header ═══ */
 .topbar{
-  display:flex;align-items:center;gap:14px;
+  display:flex;align-items:center;gap:10px;
   padding:18px 2px 16px;
   border-bottom:1px solid var(--border);
   margin-bottom:24px;
@@ -63,9 +64,21 @@ body{
   box-shadow:var(--shadow-1), inset 0 1px 0 rgba(255,255,255,.18);
 }
 .logo svg{display:block}
+.brand{margin-right:4px}
 .brand h1{font-size:15px;font-weight:650;letter-spacing:-.01em;line-height:1.2}
 .brand p{font-size:11.5px;color:var(--text-dim);margin-top:1px}
 .topbar-spacer{flex:1}
+.btn-ghost{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:8px 12px;font-size:12.5px;font-weight:600;font-family:var(--sans);
+  color:var(--text-dim);background:var(--bg-panel);
+  border:1px solid var(--border-strong);border-radius:var(--radius-sm);cursor:pointer;
+  transition:all .13s;white-space:nowrap;
+}
+.btn-ghost:hover:not(:disabled){color:var(--text);border-color:var(--text-faint)}
+.btn-ghost:disabled{opacity:.4;cursor:default}
+.btn-ghost svg{flex-shrink:0}
+.btn-icon{padding:8px 9px}
 .btn-zip{
   display:inline-flex;align-items:center;gap:8px;
   padding:9px 16px;font-size:13px;font-weight:600;font-family:var(--sans);
@@ -82,7 +95,7 @@ body{
 
 /* ═══ Layout ═══ */
 .workspace{display:grid;grid-template-columns:318px 1fr;gap:22px;align-items:start}
-.rail{display:flex;flex-direction:column;gap:16px;position:sticky;top:18px}
+.rail{display:flex;flex-direction:column;gap:16px}
 
 /* ═══ Panels ═══ */
 .panel{
@@ -93,7 +106,7 @@ body{
   overflow:hidden;
 }
 .panel-head{
-  display:flex;align-items:center;justify-content:space-between;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
   padding:11px 16px 10px;
   border-bottom:1px solid var(--border);
 }
@@ -121,6 +134,32 @@ body{
 }
 .num-input{width:74px;text-align:center;-moz-appearance:textfield}
 .num-input::-webkit-outer-spin-button,.num-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* ═══ Switch ═══ */
+.switch{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:12.5px;color:var(--text-dim);user-select:none}
+.switch:hover{color:var(--text)}
+.switch input{
+  appearance:none;-webkit-appearance:none;width:32px;height:18px;border-radius:10px;
+  background:var(--border-strong);position:relative;cursor:pointer;flex-shrink:0;
+  transition:background .15s;margin:0;
+}
+.switch input::after{
+  content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+  background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.4);
+}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{left:16px}
+.switch input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ═══ Segmented control ═══ */
+.seg{display:inline-flex;background:var(--bg-inset);border:1px solid var(--border-strong);border-radius:7px;padding:2px;gap:2px}
+.seg button{
+  border:none;background:transparent;color:var(--text-dim);
+  font-size:11px;font-weight:600;font-family:var(--sans);
+  padding:4px 10px;border-radius:5px;cursor:pointer;transition:all .12s;white-space:nowrap;
+}
+.seg button:hover{color:var(--text)}
+.seg button.active{background:var(--accent);color:var(--accent-ink)}
 
 /* ═══ Colour panel ═══ */
 .swatch-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
@@ -200,7 +239,41 @@ body{
 }
 .sp-handle:hover{box-shadow:0 2px 10px rgba(0,0,0,.65), 0 0 0 4px rgba(255,255,255,.08)}
 .sp-handle:active{cursor:grabbing}
+.sp-handle:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .spectrum-hint{font-size:11px;color:var(--text-faint);margin-top:8px}
+
+/* ═══ Palette ═══ */
+.palette-chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  position:relative;width:calc(50% - 4px);display:flex;align-items:center;gap:8px;
+  background:var(--bg-inset);border:1px solid var(--border);border-radius:7px;
+  padding:6px 7px;cursor:pointer;transition:border-color .13s;
+  text-align:left;font-family:inherit;
+}
+.chip:hover{border-color:var(--text-faint)}
+.chip-swatch{width:24px;height:24px;border-radius:5px;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.chip-info{min-width:0;flex:1}
+.chip-hex{font-family:var(--mono);font-size:10px;color:var(--text-dim);display:block}
+.chip-badges{display:flex;gap:4px;margin-top:2px}
+.cbadge{font-family:var(--mono);font-size:9px;padding:0 4px;border-radius:3px;line-height:14px}
+.cbadge.pass{background:rgba(60,180,110,.18);color:var(--ok)}
+.cbadge.fail{background:rgba(229,84,75,.16);color:#f08a83}
+.chip-x{
+  position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;
+  background:var(--bg-panel);border:1px solid var(--border-strong);color:var(--text-dim);
+  font-size:10px;line-height:1;display:none;align-items:center;justify-content:center;cursor:pointer;
+}
+.chip:hover .chip-x,.chip:focus-within .chip-x{display:flex}
+.chip-x:hover{color:var(--danger);border-color:var(--danger)}
+.btn-mini{
+  padding:5px 10px;font-size:11px;font-weight:600;font-family:var(--sans);
+  color:var(--text-dim);background:var(--bg-inset);
+  border:1px solid var(--border-strong);border-radius:6px;cursor:pointer;
+  transition:all .13s;
+}
+.btn-mini:hover{color:var(--text);border-color:var(--text-faint)}
+.palette-empty{font-size:11.5px;color:var(--text-faint)}
+.palette-note{font-size:10.5px;color:var(--text-faint);margin-top:9px}
 
 /* ═══ Geometry panel ═══ */
 .geo-row{display:flex;gap:12px}
@@ -220,6 +293,7 @@ body{
 }
 .stepper input:focus{outline:none}
 .stepper:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.geo-toggles{display:flex;gap:18px;margin-top:14px;padding-top:13px;border-top:1px dashed var(--border);flex-wrap:wrap}
 
 .layer-heights{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .layer-heights:empty{margin-top:0}
@@ -246,12 +320,32 @@ body{
 .lh-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .lh-unit{font-size:10.5px;color:var(--text-faint);font-family:var(--mono)}
 
+/* ═══ Backdrop panel ═══ */
+.backdrop-rows{display:flex;flex-direction:column;gap:9px;margin-top:13px}
+.backdrop-rows.disabled{opacity:.45;pointer-events:none}
+.bd-row{display:flex;align-items:center;gap:10px}
+.bd-row .bd-label{font-size:11.5px;color:var(--text-dim);flex:1}
+.bd-well{
+  position:relative;width:34px;height:26px;border-radius:6px;
+  border:1px solid var(--border-strong);overflow:hidden;cursor:pointer;flex-shrink:0;
+}
+.bd-well input[type=color]{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);border:none;padding:0;cursor:pointer;background:none}
+.bd-hex{font-family:var(--mono);font-size:11px;color:var(--text-faint);width:62px}
+.panel-hint{font-size:10.5px;color:var(--text-faint);margin-top:10px;line-height:1.5}
+
+/* ═══ Export panel ═══ */
+.export-grid{display:flex;flex-direction:column;gap:13px}
+.export-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.export-row .field-label{margin:0}
+#prefixInput{width:100%}
+
 /* ═══ Gallery ═══ */
 .gallery-head{
-  display:flex;align-items:baseline;gap:10px;margin-bottom:14px;padding:0 2px;
+  display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:0 2px;flex-wrap:wrap;
 }
 .gallery-head h2{font-size:15px;font-weight:650;letter-spacing:-.01em}
 .gallery-head .count{font-size:11.5px;color:var(--text-faint);font-family:var(--mono)}
+.gallery-spacer{flex:1}
 .shapes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .shape-cell{
   background:linear-gradient(180deg,var(--bg-panel),var(--bg-raised));
@@ -270,8 +364,12 @@ body{
   background:var(--checker);
   line-height:0;
   border-bottom:1px solid var(--border);
+  overflow:hidden;
 }
-.shape-preview svg{width:100%;height:auto;display:block}
+.shape-preview svg{width:100%;height:auto;display:block;transition:width .25s,margin .25s}
+/* Crop-safety simulation: Rise crops full-width images per breakpoint rather than scaling */
+.crop-tablet .shape-preview svg,.crop-tablet .wave-stage svg{width:166%;margin-left:-33%}
+.crop-phone .shape-preview svg,.crop-phone .wave-stage svg{width:260%;margin-left:-80%}
 .shape-cell-body{padding:11px 12px 12px}
 .shape-cell-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
 .shape-name{font-size:12.5px;font-weight:600;color:var(--text)}
@@ -304,17 +402,26 @@ body{
 
 /* ═══ Custom wave ═══ */
 .wave-panel{margin-top:20px}
+.wave-head-btns{display:flex;gap:6px}
 .wave-body{display:grid;grid-template-columns:236px 1fr;gap:18px;align-items:start}
 .wave-controls{display:flex;flex-direction:column;gap:16px}
 .slider-field{display:flex;flex-direction:column;gap:7px}
-.slider-head{display:flex;align-items:baseline;justify-content:space-between}
+.slider-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .slider-head label{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint)}
+.slider-head-right{display:flex;align-items:center;gap:6px}
 .slider-val{
   font-family:var(--mono);font-size:12px;color:var(--text);
   background:var(--bg-inset);border:1px solid var(--border);
   border-radius:5px;padding:2px 8px;
 }
 .slider-val span{color:var(--text-faint);font-size:10.5px}
+.btn-seed{
+  width:24px;height:22px;border-radius:5px;border:1px solid var(--border-strong);
+  background:var(--bg-inset);color:var(--text-dim);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:all .13s;
+}
+.btn-seed:hover{color:var(--text);border-color:var(--text-faint)}
 input[type=range]{
   -webkit-appearance:none;appearance:none;width:100%;height:22px;
   background:transparent;cursor:pointer;
@@ -341,13 +448,12 @@ input[type=range]::-moz-range-thumb{
 }
 input[type=range]:focus{outline:none}
 input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 1px 4px rgba(0,0,0,.5), 0 0 0 3px var(--accent-soft)}
-.wave-dl{display:flex;gap:6px}
 .wave-stage{
   background:var(--checker);
   border:1px solid var(--border);border-radius:var(--radius-sm);
   overflow:hidden;line-height:0;
 }
-.wave-stage svg{width:100%;height:auto;display:block}
+.wave-stage svg{width:100%;height:auto;display:block;transition:width .25s,margin .25s}
 
 /* ═══ Footer ═══ */
 .footnote{
@@ -355,6 +461,11 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 1px 4px rgba(
   font-size:11px;color:var(--text-faint);
 }
 .footnote code{font-family:var(--mono);color:var(--text-dim)}
+.footnote .kbd{
+  font-family:var(--mono);font-size:10px;color:var(--text-dim);
+  background:var(--bg-panel);border:1px solid var(--border-strong);
+  border-radius:4px;padding:1px 5px;
+}
 
 /* ═══ Toast ═══ */
 .toast-zone{
@@ -383,7 +494,10 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 1px 4px rgba(
   .shape-cell:nth-child(5){animation-delay:.15s}.shape-cell:nth-child(6){animation-delay:.18s}
   .shape-cell:nth-child(7){animation-delay:.21s}.shape-cell:nth-child(8){animation-delay:.24s}
   .shape-cell:nth-child(9){animation-delay:.27s}
-  .rail .panel:nth-child(2){animation-delay:.08s}
+  .rail .panel:nth-child(2){animation-delay:.06s}
+  .rail .panel:nth-child(3){animation-delay:.12s}
+  .rail .panel:nth-child(4){animation-delay:.18s}
+  .rail .panel:nth-child(5){animation-delay:.24s}
   .wave-panel{animation-delay:.3s}
   @keyframes rise-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 }
@@ -391,7 +505,6 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 1px 4px rgba(
 /* ═══ Responsive ═══ */
 @media(max-width:960px){
   .workspace{grid-template-columns:1fr}
-  .rail{position:static}
   .wave-body{grid-template-columns:1fr}
 }
 @media(max-width:640px){
@@ -418,6 +531,16 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 1px 4px rgba(
       <p>Shape divider studio for Articulate Rise</p>
     </div>
     <div class="topbar-spacer"></div>
+    <button class="btn-ghost btn-icon" id="undoBtn" onclick="undo()" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5.5 2.5 2.5 5.5l3 3M2.5 5.5H9a3 3 0 0 1 0 6H6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="btn-ghost btn-icon" id="redoBtn" onclick="redo()" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M8.5 2.5 11.5 5.5l-3 3M11.5 5.5H5a3 3 0 0 0 0 6h2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="btn-ghost" id="shareBtn" onclick="shareLink()" title="Copy a link that restores this exact configuration">
+      <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M9.5 4.5 12 7l-2.5 2.5M12 7H6a3.5 3.5 0 0 0 0 7h.5M4.5 9.5 2 7l2.5-2.5M2 7h1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Share link
+    </button>
     <button class="btn-zip" id="dlPackBtn" onclick="downloadZip()">
       <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v8m0 0L4 6m3 3 3-3M2 12h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span id="dlPackLabel">Export all · ZIP</span>
@@ -455,7 +578,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 1px 4px rgba(
             <div class="picker-well"><input type="color" id="colorPicker" value="#156082" aria-label="Colour picker"></div>
             <div class="hex-wrap">
               <span class="hash">#</span>
-              <input type="text" class="txt-input" id="hexInput" maxlength="6" placeholder="156082" value="156082" spellcheck="false" autocomplete="off" aria-label="Hex colour code">
+              <input type="text" class="txt-input" id="hexInput" placeholder="156082" value="156082" spellcheck="false" autocomplete="off" aria-label="Hex colour code">
             </div>
             <button class="btn-tint" id="tintBtn" onclick="calculateTint()">Apply</button>
           </div>
@@ -466,8 +589,20 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 1px 4px rgba(
             <div class="spectrum-wrap" id="spectrumWrap">
               <div class="spectrum-bar" id="spectrumBar"></div>
             </div>
-            <p class="spectrum-hint">Drag a handle to set each layer's colour between the base and white.</p>
+            <p class="spectrum-hint">Drag a handle — or focus it and use arrow keys — to set each layer's colour between the base and white.</p>
           </div>
+        </div>
+      </section>
+
+      <!-- Palette -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Palette</span>
+          <button class="btn-mini" id="paletteAddBtn" onclick="paletteAdd()">+ Save current</button>
+        </div>
+        <div class="panel-body">
+          <div class="palette-chips" id="paletteChips"></div>
+          <p class="palette-note">Badges show WCAG contrast vs <b>W</b>hite and <b>D</b>ark course backgrounds (3:1 minimum for graphics). Click a chip to apply it.</p>
         </div>
       </section>
 
@@ -493,16 +628,77 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 1px 4px rgba(
             </div>
           </div>
           <div class="layer-heights" id="layerHeights"></div>
+          <div class="geo-toggles">
+            <label class="switch"><input type="checkbox" id="flipToggle"> Flip horizontal</label>
+            <label class="switch"><input type="checkbox" id="gradientToggle"> Gradient fills</label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Seam backdrop -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Seam backdrop</span>
+          <label class="switch"><input type="checkbox" id="backdropToggle"></label>
+        </div>
+        <div class="panel-body">
+          <div class="backdrop-rows disabled" id="backdropRows">
+            <div class="bd-row">
+              <span class="bd-label">Block above</span>
+              <span class="bd-hex" id="bdTopHex">#FFFFFF</span>
+              <div class="bd-well"><input type="color" id="bdTopColor" value="#FFFFFF" aria-label="Colour of the Rise block above the divider"></div>
+            </div>
+            <div class="bd-row">
+              <span class="bd-label">Block below</span>
+              <span class="bd-hex" id="bdBottomHex">#FFFFFF</span>
+              <div class="bd-well"><input type="color" id="bdBottomColor" value="#FFFFFF" aria-label="Colour of the Rise block below the divider"></div>
+            </div>
+          </div>
+          <p class="panel-hint">Masks the hard seam between two Rise blocks: set these to the background colours of the blocks above and below, and the divider fills behind the shapes so it blends into both.</p>
+        </div>
+      </section>
+
+      <!-- Export -->
+      <section class="panel">
+        <div class="panel-head"><span class="panel-title">Export</span></div>
+        <div class="panel-body export-grid">
+          <div>
+            <label class="field-label" for="prefixInput">Filename prefix</label>
+            <input type="text" class="txt-input" id="prefixInput" placeholder="e.g. acme-course" spellcheck="false" autocomplete="off">
+          </div>
+          <div class="export-row">
+            <span class="field-label">PNG scale</span>
+            <div class="seg" id="pngScaleSeg">
+              <button type="button" class="active" data-scale="1">1×</button>
+              <button type="button" data-scale="2">2× retina</button>
+            </div>
+          </div>
+          <div class="export-row">
+            <label class="switch" for="noprocessToggle" title="Rise auto-compresses uploaded images. Filenames ending in _NOPROCESS_ skip compression so vector edges stay crisp.">
+              <input type="checkbox" id="noprocessToggle"> Skip Rise compression
+            </label>
+          </div>
+          <p class="panel-hint">“Skip Rise compression” appends <code>_NOPROCESS_</code> to filenames — Rise then uploads the file untouched instead of re-compressing it.</p>
         </div>
       </section>
 
     </aside>
 
     <!-- ═══ Main column ═══ -->
-    <main>
+    <main id="mainCol">
       <div class="gallery-head">
         <h2>Shape library</h2>
         <span class="count">9 profiles · 1920 px · SVG + PNG</span>
+        <div class="gallery-spacer"></div>
+        <div class="seg" id="cropSeg" title="Preview how Rise crops full-width images at smaller breakpoints">
+          <button type="button" class="active" data-crop="full">Full</button>
+          <button type="button" data-crop="tablet">Tablet</button>
+          <button type="button" data-crop="phone">Phone</button>
+        </div>
+        <button class="btn-ghost" id="diceBtn" onclick="randomize()" title="Randomise layers, peaks and wave settings (keeps your brand colour)">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="1.5" y="1.5" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.4"/><circle cx="5" cy="5" r="1" fill="currentColor"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="5" r="1" fill="currentColor"/><circle cx="5" cy="9" r="1" fill="currentColor"/></svg>
+          Randomise
+        </button>
       </div>
       <div class="shapes-grid" id="shapesGrid"></div>
 
@@ -510,7 +706,8 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 1px 4px rgba(
       <section class="panel wave-panel">
         <div class="panel-head">
           <span class="panel-title">Custom wave</span>
-          <div class="wave-dl">
+          <div class="wave-head-btns">
+            <button class="dl-btn" onclick="copyCustom()">Copy</button>
             <button class="dl-btn" onclick="downloadCustom('svg')">SVG</button>
             <button class="dl-btn" onclick="downloadCustom('png')">PNG</button>
           </div>
@@ -531,12 +728,24 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 1px 4px rgba(
               </div>
               <input type="range" id="waveFreq" min="1" max="10" value="3">
             </div>
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="waveIrr">Irregularity</label>
+                <div class="slider-head-right">
+                  <span class="slider-val"><b id="irrVal">0</b><span>%</span></span>
+                  <button class="btn-seed" id="reseedBtn" onclick="reseedWave()" title="Re-roll the organic variation pattern" aria-label="Re-roll wave variation">
+                    <svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M11.5 2.5v3h-3M2.5 11.5v-3h3M11.7 5.5a5 5 0 0 0-8.4-2.2M2.3 8.5a5 5 0 0 0 8.4 2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+              </div>
+              <input type="range" id="waveIrr" min="0" max="100" value="0">
+            </div>
           </div>
           <div class="wave-stage" id="wavePreview"></div>
         </div>
       </section>
 
-      <p class="footnote">All exports are 1920&thinsp;px wide with transparent backgrounds · combined files stack the top and bottom edges · paste this whole file into a Rise <code>code block</code> to run it in-course.</p>
+      <p class="footnote">All exports are 1920&thinsp;px wide with transparent backgrounds unless a seam backdrop is set · combined files stack the top and bottom edges · <span class="kbd">Ctrl+Z</span>/<span class="kbd">Ctrl+Y</span> undo &amp; redo · paste this whole file into a Rise <code>code block</code> to run it in-course.</p>
     </main>
 
   </div>
@@ -586,7 +795,8 @@ function createZip(files){
   entries.forEach((e,i)=>{
     w32(0x02014B50);w16(0x031E);w16(20);w16(0);w16(0);w16(0);w16(0);
     w32(e.crc);w32(e.size);w32(e.size);
-    w16(e.nameB.length);w16(0);w16(0);w16(0);w16(0);w32(0);w32(offsets[i]);
+    // external attrs 0x81A40000 = regular file, mode 0644, so unix unzip tools get sane permissions
+    w16(e.nameB.length);w16(0);w16(0);w16(0);w16(0);w32(0x81A40000);w32(offsets[i]);
     wb(e.nameB);
   });
   w32(0x06054B50);w16(0);w16(0);
@@ -617,7 +827,15 @@ const state={
     specPct:_defaultSpecPct[i],
     peakPct:_defaultPeakPct(i),
     colour:'#156082'
-  }))
+  })),
+  flip:false,
+  gradient:false,
+  backdrop:{on:false,top:'#FFFFFF',bottom:'#FFFFFF'},
+  waveSeed:1234,
+  palette:[],
+  prefix:'',
+  noprocess:false,
+  pngScale:1
 };
 
 const SHAPES=[
@@ -636,6 +854,16 @@ function activeBaseColour(){
   return state.activeColour==='main'?state.mainHex:state.tintedHex;
 }
 
+// Deterministic PRNG for the wave irregularity pattern (shareable via seed)
+function mulberry32(a){
+  return function(){
+    a|=0;a=a+0x6D2B79F5|0;
+    let t=Math.imul(a^a>>>15,1|a);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return((t^t>>>14)>>>0)/4294967296;
+  };
+}
+
 // ═══════════════════════════════════════════════════════════════
 // 3. COLOUR UTILITIES
 // ═══════════════════════════════════════════════════════════════
@@ -651,8 +879,8 @@ function tintColour(hex){
   return rgbToHex({r:Math.round(r+p*(255-r)),g:Math.round(g+p*(255-g)),b:Math.round(b+p*(255-b))});
 }
 function lerpColour(hex1,hex2,t){
-  if(t<=0)return hex1.toUpperCase().startsWith('#')?hex1:'#'+hex1;
-  if(t>=1)return hex2.toUpperCase().startsWith('#')?hex2:'#'+hex2;
+  if(t<=0)return hex1.startsWith('#')?hex1:'#'+hex1;
+  if(t>=1)return hex2.startsWith('#')?hex2:'#'+hex2;
   const c1=hexToRgb(hex1),c2=hexToRgb(hex2);
   return rgbToHex({
     r:Math.round(c1.r+(c2.r-c1.r)*t),
@@ -663,6 +891,20 @@ function lerpColour(hex1,hex2,t){
 function _luminance(hex){
   const{r,g,b}=hexToRgb(hex);
   return(0.2126*r+0.7152*g+0.0722*b)/255;
+}
+// WCAG relative luminance (gamma-corrected) + contrast ratio, for palette badges
+function _relLum(hex){
+  const{r,g,b}=hexToRgb(hex);
+  const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};
+  return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);
+}
+function contrastRatio(hex1,hex2){
+  const a=_relLum(hex1),b=_relLum(hex2);
+  const hi=Math.max(a,b),lo=Math.min(a,b);
+  return(hi+0.05)/(lo+0.05);
+}
+function _validHex(h,fallback){
+  return typeof h==='string'&&/^#[0-9A-F]{6}$/i.test(h)?h.toUpperCase():fallback;
 }
 
 // The whole UI accent follows the chosen brand colour.
@@ -783,9 +1025,27 @@ function _sineWave(H,pk,cycles,steps){
 // ═══════════════════════════════════════════════════════════════
 // 5. BUILD SVG
 // ═══════════════════════════════════════════════════════════════
+// Per-layer gradient fill defs. gid must be document-unique since previews are inlined.
+function _gradientDefs(gid,layerDefs,numLayers){
+  let defs='';
+  for(let i=0;i<numLayers;i++){
+    const c=layerDefs[i].colour;
+    const light=lerpColour(c,'#FFFFFF',0.45);
+    // top-edge shapes: lighter at the peak, full colour at the baseline
+    defs+=`<linearGradient id="${gid}-t${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+    defs+=`<linearGradient id="${gid}-b${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${light}"/></linearGradient>`;
+  }
+  return defs;
+}
+
+function _layerFill(gid,edge,i,colour){
+  return state.gradient?`url(#${gid}-${edge}${i})`:colour;
+}
+
 // variant: 'top' | 'bottom' | 'combined'
 function buildSVG(id,variant,H,layerDefs,numLayers){
   const svgH=variant==='combined'?H*2:H;
+  const gid='g-'+id+'-'+variant;
   const topPaths=[],botPaths=[];
 
   // Draw outermost (highest index = lightest) first so innermost sits on top
@@ -793,8 +1053,8 @@ function buildSVG(id,variant,H,layerDefs,numLayers){
     const d=layerDefs[i];
     const peakHeight=Math.max(1,Math.round(d.peakPct*H));
     const{top,bot}=getShapePaths(id,H,peakHeight);
-    topPaths.push(`<path d="${top}" fill="${d.colour}"/>`);
-    botPaths.push(`<path d="${bot}" fill="${d.colour}"/>`);
+    topPaths.push(`<path d="${top}" fill="${_layerFill(gid,'t',i,d.colour)}"/>`);
+    botPaths.push(`<path d="${bot}" fill="${_layerFill(gid,'b',i,d.colour)}"/>`);
   }
 
   let inner='';
@@ -804,14 +1064,24 @@ function buildSVG(id,variant,H,layerDefs,numLayers){
     const shifted=botPaths.map(p=>p.replace('<path ','<path transform="translate(0,'+H+')" '));
     inner+=`<g>${shifted.join('')}</g>`;
   }
+  if(state.flip)inner=`<g transform="translate(${W},0) scale(-1,1)">${inner}</g>`;
 
-  return`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${svgH}" viewBox="0 0 ${W} ${svgH}">${inner}</svg>`;
+  let backdrop='';
+  if(state.backdrop.on){
+    if(variant==='top')backdrop=`<rect width="${W}" height="${H}" fill="${state.backdrop.top}"/>`;
+    else if(variant==='bottom')backdrop=`<rect width="${W}" height="${H}" fill="${state.backdrop.bottom}"/>`;
+    else backdrop=`<rect width="${W}" height="${H}" fill="${state.backdrop.top}"/><rect y="${H}" width="${W}" height="${H}" fill="${state.backdrop.bottom}"/>`;
+  }
+
+  const defs=state.gradient?`<defs>${_gradientDefs(gid,layerDefs,numLayers)}</defs>`:'';
+  return`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${svgH}" viewBox="0 0 ${W} ${svgH}">${defs}${backdrop}${inner}</svg>`;
 }
 
 // ═══════════════════════════════════════════════════════════════
 // 6. SHAPES GRID
 // ═══════════════════════════════════════════════════════════════
 const ICON_DL='<svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M7 1v8m0 0L4 6m3 3 3-3M2 12h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_COPY='<svg width="11" height="11" viewBox="0 0 14 14" fill="none"><rect x="4.5" y="4.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M9.5 4.5v-1a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1" stroke="currentColor" stroke-width="1.4"/></svg>';
 const ICON_CHEV='<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function initGrid(){
@@ -826,6 +1096,7 @@ function initGrid(){
         <div class="dl-btns">
           <button class="dl-btn" id="btn-svg-${s.id}" onclick="downloadShape('${s.id}','svg','combined')">${ICON_DL}SVG</button>
           <button class="dl-btn" id="btn-png-${s.id}" onclick="downloadShape('${s.id}','png','combined')">${ICON_DL}PNG</button>
+          <button class="dl-btn" onclick="copyShape('${s.id}')" title="Copy SVG markup to clipboard">${ICON_COPY}Copy</button>
         </div>
         <div class="dl-extra" id="extra-${s.id}">
           <button class="dl-btn" onclick="downloadShape('${s.id}','svg','top')">SVG · top</button>
@@ -857,8 +1128,16 @@ function renderAllShapes(){
   renderCustomWave();
 }
 
+// rAF-throttled render for high-frequency interactions (spectrum drag / arrow keys)
+let _rafPending=false;
+function scheduleRender(){
+  if(_rafPending)return;
+  _rafPending=true;
+  requestAnimationFrame(()=>{_rafPending=false;renderAllShapes();});
+}
+
 // ═══════════════════════════════════════════════════════════════
-// 7. DOWNLOAD UTILITIES
+// 7. DOWNLOAD / COPY UTILITIES
 // ═══════════════════════════════════════════════════════════════
 function toast(msg,isErr){
   const zone=document.getElementById('toastZone');
@@ -870,6 +1149,40 @@ function toast(msg,isErr){
   }</span>${msg}`;
   zone.appendChild(el);
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),260);},2600);
+}
+
+// Filenames: [prefix-]base[@2x][_NOPROCESS_].ext
+// _NOPROCESS_ tells Rise to skip its automatic image re-compression.
+function fname(base,ext){
+  const p=state.prefix.trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-');
+  const scale=(ext==='png'&&state.pngScale===2)?'@2x':'';
+  const np=state.noprocess?'_NOPROCESS_':'';
+  return(p?p+'-':'')+base+scale+np+'.'+ext;
+}
+
+async function copyText(str,label){
+  try{
+    await navigator.clipboard.writeText(str);
+    toast(label+' copied to clipboard');
+    return true;
+  }catch(_){
+    // Clipboard API is often blocked in sandboxed iframes (e.g. Rise code blocks)
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=str;
+      ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok=document.execCommand('copy');
+      document.body.removeChild(ta);
+      if(!ok)throw new Error('execCommand failed');
+      toast(label+' copied to clipboard');
+      return true;
+    }catch(_2){
+      toast('Copy blocked in this context — use the download instead',true);
+      return false;
+    }
+  }
 }
 
 function _triggerDownload(blob,filename){
@@ -906,19 +1219,27 @@ async function downloadShape(id,fmt,variant){
   const svgH=variant==='combined'?H*2:H;
   const svgStr=buildSVG(id,variant,H,state.layerDefs,state.layers);
   if(fmt==='svg'){
-    _triggerDownload(new Blob([svgStr],{type:'image/svg+xml'}),`${id}-${variant}.svg`);
-    toast(`${id}-${variant}.svg downloaded`);
+    const fn=fname(`${id}-${variant}`,'svg');
+    _triggerDownload(new Blob([svgStr],{type:'image/svg+xml'}),fn);
+    toast(fn+' downloaded');
     return;
   }
   const svgBtn=document.getElementById('btn-svg-'+id);
   const pngBtn=document.getElementById('btn-png-'+id);
   [svgBtn,pngBtn].forEach(b=>{if(b)b.disabled=true;});
   try{
-    const pngBlob=await _svgToPngBlob(svgStr,W,svgH);
-    _triggerDownload(pngBlob,`${id}-${variant}.png`);
-    toast(`${id}-${variant}.png downloaded`);
+    const s=state.pngScale;
+    const pngBlob=await _svgToPngBlob(svgStr,W*s,svgH*s);
+    const fn=fname(`${id}-${variant}`,'png');
+    _triggerDownload(pngBlob,fn);
+    toast(fn+' downloaded');
   }catch(e){console.error(e);toast('PNG export failed — try SVG instead.',true);}
   finally{[svgBtn,pngBtn].forEach(b=>{if(b)b.disabled=false;});}
+}
+
+function copyShape(id){
+  const svgStr=buildSVG(id,'combined',state.height,state.layerDefs,state.layers);
+  copyText(svgStr,id+' SVG');
 }
 
 async function downloadZip(){
@@ -926,20 +1247,21 @@ async function downloadZip(){
   const label=document.getElementById('dlPackLabel');
   label.textContent='Generating…';btn.disabled=true;
   const H=state.height;
+  const s=state.pngScale;
   const zipFiles=[];
   try{
-    for(const s of SHAPES){
-      const svgStr=buildSVG(s.id,'combined',H,state.layerDefs,state.layers);
-      zipFiles.push({name:`rise-shapes/${s.id}-combined.svg`,data:new TextEncoder().encode(svgStr)});
-      const pngBlob=await _svgToPngBlob(svgStr,W,H*2);
-      zipFiles.push({name:`rise-shapes/${s.id}-combined.png`,data:new Uint8Array(await pngBlob.arrayBuffer())});
+    for(const sh of SHAPES){
+      const svgStr=buildSVG(sh.id,'combined',H,state.layerDefs,state.layers);
+      zipFiles.push({name:'rise-shapes/'+fname(`${sh.id}-combined`,'svg'),data:new TextEncoder().encode(svgStr)});
+      const pngBlob=await _svgToPngBlob(svgStr,W*s,H*2*s);
+      zipFiles.push({name:'rise-shapes/'+fname(`${sh.id}-combined`,'png'),data:new Uint8Array(await pngBlob.arrayBuffer())});
     }
     const amp=parseInt(document.getElementById('waveAmp').value)||0;
     if(amp>0){
       const wSvg=buildCustomWaveSVG();
-      zipFiles.push({name:'rise-shapes/custom-wave-combined.svg',data:new TextEncoder().encode(wSvg)});
-      const wPng=await _svgToPngBlob(wSvg,W,H*2);
-      zipFiles.push({name:'rise-shapes/custom-wave-combined.png',data:new Uint8Array(await wPng.arrayBuffer())});
+      zipFiles.push({name:'rise-shapes/'+fname('custom-wave-combined','svg'),data:new TextEncoder().encode(wSvg)});
+      const wPng=await _svgToPngBlob(wSvg,W*s,H*2*s);
+      zipFiles.push({name:'rise-shapes/'+fname('custom-wave-combined','png'),data:new Uint8Array(await wPng.arrayBuffer())});
     }
     _triggerDownload(new Blob([createZip(zipFiles)],{type:'application/zip'}),'rise-shapes.zip');
     toast('rise-shapes.zip downloaded');
@@ -956,30 +1278,52 @@ async function downloadZip(){
 function buildCustomWaveSVG(){
   const amp=parseInt(document.getElementById('waveAmp').value)||0;
   const freq=parseInt(document.getElementById('waveFreq').value)||3;
+  const irr=(parseInt(document.getElementById('waveIrr').value)||0)/125; // 0 … 0.8
   const H=state.height;
   const svgH=H*2;
+  const gid='g-custom-wave';
   const topPaths=[],botPaths=[];
   refreshLayerColours();
 
+  // Deterministic organic envelope: two low-frequency sines seeded from waveSeed.
+  // env(x) stays in [1-irr, 1] so amplitude never exceeds the slider value.
+  const rng=mulberry32(state.waveSeed);
+  const e1=1+Math.floor(rng()*2),p1=rng()*Math.PI*2;
+  const e2=2+Math.floor(rng()*3),p2=rng()*Math.PI*2;
+  const env=x=>1-irr*(
+    0.5*(0.5+0.5*Math.sin(2*Math.PI*e1*x/W+p1))+
+    0.5*(0.5+0.5*Math.sin(2*Math.PI*e2*x/W+p2))
+  );
+
   for(let i=state.layers-1;i>=0;i--){
     const d=state.layerDefs[i];
-    // Scale amp proportionally to each layer's peakPct relative to layer 0
+    // Scale amp proportionally to each layer's peakPct relative to layer 0,
+    // clamped to the canvas height so a tiny layer-0 peak can't blow other layers off-canvas
     const baseP=Math.max(0.01,state.layerDefs[0].peakPct);
-    const scaledAmp=amp*(d.peakPct/baseP);
+    const scaledAmp=Math.min(amp*(d.peakPct/baseP),H);
     const steps=240;
     const tPts=[],bPts=[];
     for(let j=0;j<=steps;j++){
       const x=(j/steps)*W;
       const t=(1-Math.cos(2*Math.PI*freq*x/W))/2;
-      tPts.push(`L ${x.toFixed(1)},${(H-scaledAmp*t).toFixed(2)}`);
-      bPts.push(`L ${x.toFixed(1)},${(scaledAmp*t).toFixed(2)}`);
+      const a=scaledAmp*env(x);
+      tPts.push(`L ${x.toFixed(1)},${(H-a*t).toFixed(2)}`);
+      bPts.push(`L ${x.toFixed(1)},${(a*t).toFixed(2)}`);
     }
-    topPaths.push(`<path d="M 0,${H} ${tPts.join(' ')} Z" fill="${d.colour}"/>`);
-    botPaths.push(`<path d="M 0,0 ${bPts.join(' ')} Z" fill="${d.colour}"/>`);
+    topPaths.push(`<path d="M 0,${H} ${tPts.join(' ')} Z" fill="${_layerFill(gid,'t',i,d.colour)}"/>`);
+    botPaths.push(`<path d="M 0,0 ${bPts.join(' ')} Z" fill="${_layerFill(gid,'b',i,d.colour)}"/>`);
   }
 
   const shifted=botPaths.map(p=>p.replace('<path ','<path transform="translate(0,'+H+')" '));
-  return`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${svgH}" viewBox="0 0 ${W} ${svgH}"><g>${topPaths.join('')}</g><g>${shifted.join('')}</g></svg>`;
+  let inner=`<g>${topPaths.join('')}</g><g>${shifted.join('')}</g>`;
+  if(state.flip)inner=`<g transform="translate(${W},0) scale(-1,1)">${inner}</g>`;
+
+  let backdrop='';
+  if(state.backdrop.on){
+    backdrop=`<rect width="${W}" height="${H}" fill="${state.backdrop.top}"/><rect y="${H}" width="${W}" height="${H}" fill="${state.backdrop.bottom}"/>`;
+  }
+  const defs=state.gradient?`<defs>${_gradientDefs(gid,state.layerDefs,state.layers)}</defs>`:'';
+  return`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${svgH}" viewBox="0 0 ${W} ${svgH}">${defs}${backdrop}${inner}</svg>`;
 }
 
 function _syncRangeFill(el){
@@ -990,13 +1334,15 @@ function _syncRangeFill(el){
 function renderCustomWave(){
   const ampEl=document.getElementById('waveAmp');
   const freqEl=document.getElementById('waveFreq');
-  const amp=parseInt(ampEl.value)||0;
-  const freq=parseInt(freqEl.value)||3;
-  document.getElementById('ampVal').textContent=amp;
-  document.getElementById('freqVal').textContent=freq;
+  const irrEl=document.getElementById('waveIrr');
   ampEl.max=Math.floor(state.height/2);
+  if(+ampEl.value>+ampEl.max)ampEl.value=ampEl.max;
+  document.getElementById('ampVal').textContent=ampEl.value;
+  document.getElementById('freqVal').textContent=freqEl.value;
+  document.getElementById('irrVal').textContent=irrEl.value;
   _syncRangeFill(ampEl);
   _syncRangeFill(freqEl);
+  _syncRangeFill(irrEl);
   const svg=buildCustomWaveSVG();
   const el=document.getElementById('wavePreview');
   el.innerHTML=svg
@@ -1008,21 +1354,49 @@ async function downloadCustom(fmt){
   const svg=buildCustomWaveSVG();
   const H=state.height;
   if(fmt==='svg'){
-    _triggerDownload(new Blob([svg],{type:'image/svg+xml'}),'custom-wave-combined.svg');
-    toast('custom-wave-combined.svg downloaded');
+    const fn=fname('custom-wave-combined','svg');
+    _triggerDownload(new Blob([svg],{type:'image/svg+xml'}),fn);
+    toast(fn+' downloaded');
     return;
   }
   try{
-    const blob=await _svgToPngBlob(svg,W,H*2);
-    _triggerDownload(blob,'custom-wave-combined.png');
-    toast('custom-wave-combined.png downloaded');
+    const s=state.pngScale;
+    const blob=await _svgToPngBlob(svg,W*s,H*2*s);
+    const fn=fname('custom-wave-combined','png');
+    _triggerDownload(blob,fn);
+    toast(fn+' downloaded');
   }catch(e){toast('PNG export failed.',true);}
 }
 
+function copyCustom(){
+  copyText(buildCustomWaveSVG(),'Custom wave SVG');
+}
+
+function reseedWave(){
+  state.waveSeed=Math.floor(Math.random()*1e9);
+  renderCustomWave();
+  commit();
+}
+
 // ═══════════════════════════════════════════════════════════════
-// 9. SPECTRUM UI
+// 9. SPECTRUM UI (drag + keyboard)
 // ═══════════════════════════════════════════════════════════════
 let _drag=null;
+let _spKeyCommitTimer=null;
+
+function _setLayerSpec(i,pct,handle){
+  pct=Math.max(0,Math.min(1,pct));
+  const base=activeBaseColour();
+  state.layerDefs[i].specPct=pct;
+  state.layerDefs[i].colour=lerpColour(base,'#ffffff',pct);
+  handle.style.left=(pct*100)+'%';
+  handle.style.background=state.layerDefs[i].colour;
+  handle.setAttribute('aria-valuenow',Math.round(pct*100));
+  handle.setAttribute('aria-valuetext',Math.round(pct*100)+'% toward white');
+  const dot=document.getElementById('lh-dot-'+i);
+  if(dot)dot.style.background=state.layerDefs[i].colour;
+  scheduleRender();
+}
 
 function updateSpectrumUI(){
   const base=activeBaseColour();
@@ -1040,8 +1414,16 @@ function updateSpectrumUI(){
     handle.style.left=(d.specPct*100)+'%';
     handle.style.background=d.colour;
     handle.textContent=i+1;
+    handle.setAttribute('role','slider');
+    handle.tabIndex=0;
+    handle.setAttribute('aria-label','Layer '+(i+1)+' colour position');
+    handle.setAttribute('aria-valuemin','0');
+    handle.setAttribute('aria-valuemax','100');
+    handle.setAttribute('aria-valuenow',Math.round(d.specPct*100));
+    handle.setAttribute('aria-valuetext',Math.round(d.specPct*100)+'% toward white');
     handle.addEventListener('mousedown',_spDragStart);
     handle.addEventListener('touchstart',_spDragStart,{passive:false});
+    handle.addEventListener('keydown',_spKeyDown);
     wrap.appendChild(handle);
   }
 }
@@ -1051,10 +1433,28 @@ function _spDragStart(e){
   _drag={idx:parseInt(e.currentTarget.dataset.idx),handle:e.currentTarget};
 }
 
+function _spKeyDown(e){
+  const i=parseInt(e.currentTarget.dataset.idx);
+  const cur=state.layerDefs[i].specPct;
+  const step=e.shiftKey?0.1:0.01;
+  let next=null;
+  switch(e.key){
+    case'ArrowLeft':case'ArrowDown':next=cur-step;break;
+    case'ArrowRight':case'ArrowUp':next=cur+step;break;
+    case'Home':next=0;break;
+    case'End':next=1;break;
+  }
+  if(next===null)return;
+  e.preventDefault();
+  _setLayerSpec(i,next,e.currentTarget);
+  clearTimeout(_spKeyCommitTimer);
+  _spKeyCommitTimer=setTimeout(commit,500);
+}
+
 document.addEventListener('mousemove',_spDragMove);
 document.addEventListener('touchmove',_spDragMove,{passive:false});
-document.addEventListener('mouseup',()=>{_drag=null;});
-document.addEventListener('touchend',()=>{_drag=null;});
+document.addEventListener('mouseup',()=>{if(_drag){_drag=null;commit();}});
+document.addEventListener('touchend',()=>{if(_drag){_drag=null;commit();}});
 
 function _spDragMove(e){
   if(!_drag)return;
@@ -1062,17 +1462,8 @@ function _spDragMove(e){
   const bar=document.getElementById('spectrumBar');
   const rect=bar.getBoundingClientRect();
   const clientX=e.touches?e.touches[0].clientX:e.clientX;
-  const pct=Math.max(0,Math.min(1,(clientX-rect.left)/rect.width));
-  const i=_drag.idx;
-  const base=activeBaseColour();
-  state.layerDefs[i].specPct=pct;
-  state.layerDefs[i].colour=lerpColour(base,'#ffffff',pct);
-  _drag.handle.style.left=(pct*100)+'%';
-  _drag.handle.style.background=state.layerDefs[i].colour;
-  // Keep the dot in the layer-heights panel in sync
-  const dot=document.getElementById('lh-dot-'+i);
-  if(dot)dot.style.background=state.layerDefs[i].colour;
-  renderAllShapes();
+  const pct=(clientX-rect.left)/rect.width;
+  _setLayerSpec(_drag.idx,pct,_drag.handle);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1107,6 +1498,7 @@ function updateLayerHeightInputs(){
       inp.value=v;
       state.layerDefs[i].peakPct=v/state.height;
       renderAllShapes();
+      commit();
     });
   }
 }
@@ -1129,7 +1521,10 @@ colorPickerEl.addEventListener('input',()=>{
   errorTextEl.textContent='';
 });
 hexInputEl.addEventListener('input',()=>{
-  const h=hexInputEl.value.toUpperCase();
+  // Sanitise pasted values like "#3355AA" — strip non-hex chars, keep first 6
+  const clean=hexInputEl.value.replace(/[^0-9a-fA-F]/g,'').slice(0,6);
+  if(clean!==hexInputEl.value)hexInputEl.value=clean;
+  const h=clean.toUpperCase();
   if(/^[0-9A-F]{6}$/.test(h)){colorPickerEl.value='#'+h;errorTextEl.textContent='';}
 });
 hexInputEl.addEventListener('keydown',e=>{if(e.key==='Enter')calculateTint();});
@@ -1154,6 +1549,7 @@ function calculateTint(){
   updateSpectrumUI();
   updateLayerHeightInputs();
   renderAllShapes();
+  commit();
 }
 
 function selectColour(which){
@@ -1165,20 +1561,86 @@ function selectColour(which){
   updateSpectrumUI();
   updateLayerHeightInputs();
   renderAllShapes();
+  commit();
 }
 
 // ═══════════════════════════════════════════════════════════════
-// 12. OPTIONS WIRING
+// 12. PALETTE
+// ═══════════════════════════════════════════════════════════════
+function renderPalette(){
+  const zone=document.getElementById('paletteChips');
+  if(!state.palette.length){
+    zone.innerHTML='<span class="palette-empty">No saved colours yet — apply a brand colour, then save it here.</span>';
+    return;
+  }
+  zone.innerHTML=state.palette.map((hex,i)=>{
+    const cw=contrastRatio(hex,'#FFFFFF');
+    const cd=contrastRatio(hex,'#1A1A1A');
+    const bw=cw>=3?'pass':'fail';
+    const bd=cd>=3?'pass':'fail';
+    return`<button class="chip" type="button" onclick="paletteApply(${i})" title="Apply ${hex}">
+      <span class="chip-swatch" style="background:${hex}"></span>
+      <span class="chip-info">
+        <span class="chip-hex">${hex}</span>
+        <span class="chip-badges">
+          <span class="cbadge ${bw}" title="Contrast vs white: ${cw.toFixed(1)}:1">W ${cw.toFixed(1)}</span>
+          <span class="cbadge ${bd}" title="Contrast vs dark (#1A1A1A): ${cd.toFixed(1)}:1">D ${cd.toFixed(1)}</span>
+        </span>
+      </span>
+      <span class="chip-x" onclick="event.stopPropagation();paletteRemove(${i})" title="Remove from palette" role="button" aria-label="Remove ${hex} from palette">×</span>
+    </button>`;
+  }).join('');
+}
+
+function paletteAdd(){
+  if(state.palette.includes(state.mainHex)){toast(state.mainHex+' is already in the palette');return;}
+  if(state.palette.length>=8){toast('Palette is full (8 colours max)',true);return;}
+  state.palette=[...state.palette,state.mainHex];
+  renderPalette();
+  commit();
+  toast(state.mainHex+' saved to palette');
+}
+
+function paletteApply(i){
+  const hex=state.palette[i];
+  if(!hex)return;
+  hexInputEl.value=hex.replace('#','');
+  calculateTint();
+}
+
+function paletteRemove(i){
+  state.palette=state.palette.filter((_,j)=>j!==i);
+  renderPalette();
+  commit();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 13. OPTIONS WIRING
 // ═══════════════════════════════════════════════════════════════
 const heightEl=document.getElementById('optHeight');
 const layersEl=document.getElementById('optLayers');
+const waveAmpEl=document.getElementById('waveAmp');
+const waveFreqEl=document.getElementById('waveFreq');
+const waveIrrEl=document.getElementById('waveIrr');
 
 heightEl.addEventListener('change',()=>{
+  const oldH=state.height;
   state.height=Math.max(50,Math.min(500,parseInt(heightEl.value)||150));
   heightEl.value=state.height;
-  document.getElementById('waveAmp').max=Math.floor(state.height/2);
+  if(state.height!==oldH){
+    // Preserve each layer's peak in absolute px (clamped), rather than silently rescaling
+    const clamped=[];
+    state.layerDefs.forEach((d,i)=>{
+      const px=Math.max(1,Math.round(d.peakPct*oldH));
+      const npx=Math.min(px,state.height);
+      if(npx!==px&&i<state.layers)clamped.push(i+1);
+      d.peakPct=npx/state.height;
+    });
+    if(clamped.length)toast('Layer '+clamped.join(', ')+' peak clamped to '+state.height+'px');
+  }
   updateLayerHeightInputs();
   renderAllShapes();
+  commit();
 });
 
 function _setLayers(n){
@@ -1199,18 +1661,256 @@ function _setLayers(n){
   renderAllShapes();
 }
 
-layersEl.addEventListener('change',()=>_setLayers(parseInt(layersEl.value)));
-document.getElementById('layersMinus').addEventListener('click',()=>_setLayers(state.layers-1));
-document.getElementById('layersPlus').addEventListener('click',()=>_setLayers(state.layers+1));
+layersEl.addEventListener('change',()=>{_setLayers(parseInt(layersEl.value));commit();});
+document.getElementById('layersMinus').addEventListener('click',()=>{_setLayers(state.layers-1);commit();});
+document.getElementById('layersPlus').addEventListener('click',()=>{_setLayers(state.layers+1);commit();});
 
-document.getElementById('waveAmp').addEventListener('input',renderCustomWave);
-document.getElementById('waveFreq').addEventListener('input',renderCustomWave);
+waveAmpEl.addEventListener('input',renderCustomWave);
+waveFreqEl.addEventListener('input',renderCustomWave);
+waveIrrEl.addEventListener('input',renderCustomWave);
+waveAmpEl.addEventListener('change',commit);
+waveFreqEl.addEventListener('change',commit);
+waveIrrEl.addEventListener('change',commit);
+
+// Flip / gradient toggles
+document.getElementById('flipToggle').addEventListener('change',e=>{
+  state.flip=e.target.checked;renderAllShapes();commit();
+});
+document.getElementById('gradientToggle').addEventListener('change',e=>{
+  state.gradient=e.target.checked;renderAllShapes();commit();
+});
+
+// Seam backdrop
+const bdToggle=document.getElementById('backdropToggle');
+const bdTopEl=document.getElementById('bdTopColor');
+const bdBottomEl=document.getElementById('bdBottomColor');
+bdToggle.addEventListener('change',()=>{
+  state.backdrop.on=bdToggle.checked;
+  document.getElementById('backdropRows').classList.toggle('disabled',!state.backdrop.on);
+  renderAllShapes();commit();
+});
+bdTopEl.addEventListener('input',()=>{
+  state.backdrop.top=bdTopEl.value.toUpperCase();
+  document.getElementById('bdTopHex').textContent=state.backdrop.top;
+  if(state.backdrop.on)scheduleRender();
+});
+bdBottomEl.addEventListener('input',()=>{
+  state.backdrop.bottom=bdBottomEl.value.toUpperCase();
+  document.getElementById('bdBottomHex').textContent=state.backdrop.bottom;
+  if(state.backdrop.on)scheduleRender();
+});
+bdTopEl.addEventListener('change',commit);
+bdBottomEl.addEventListener('change',commit);
+
+// Export options
+document.getElementById('prefixInput').addEventListener('change',e=>{
+  state.prefix=e.target.value;commit();
+});
+document.getElementById('noprocessToggle').addEventListener('change',e=>{
+  state.noprocess=e.target.checked;commit();
+});
+document.getElementById('pngScaleSeg').addEventListener('click',e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  state.pngScale=parseInt(btn.dataset.scale)||1;
+  document.querySelectorAll('#pngScaleSeg button').forEach(b=>b.classList.toggle('active',b===btn));
+  commit();
+});
+
+// Crop-safety preview (simulates Rise cropping full-width images per breakpoint)
+document.getElementById('cropSeg').addEventListener('click',e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  document.querySelectorAll('#cropSeg button').forEach(b=>b.classList.toggle('active',b===btn));
+  const main=document.getElementById('mainCol');
+  main.classList.remove('crop-tablet','crop-phone');
+  if(btn.dataset.crop==='tablet')main.classList.add('crop-tablet');
+  if(btn.dataset.crop==='phone')main.classList.add('crop-phone');
+});
 
 // ═══════════════════════════════════════════════════════════════
-// 13. INIT
+// 14. RANDOMISE
+// ═══════════════════════════════════════════════════════════════
+function randomize(){
+  const R=Math.random;
+  const n=1+Math.floor(R()*3)+(R()<0.3?1:0); // 1-4, weighted toward fewer
+  state.layers=Math.max(1,Math.min(4,n));
+  const peaks=Array.from({length:state.layers},()=>0.25+R()*0.7).sort((a,b)=>a-b);
+  const specs=[0,...Array.from({length:state.layers-1},()=>0.15+R()*0.7)].sort((a,b)=>a-b);
+  for(let i=0;i<state.layers;i++){
+    state.layerDefs[i].peakPct=peaks[i];
+    state.layerDefs[i].specPct=specs[i];
+  }
+  state.flip=R()<0.35;
+  state.waveSeed=Math.floor(R()*1e9);
+  waveAmpEl.value=Math.round(10+R()*(Math.floor(state.height/2)-10));
+  waveFreqEl.value=1+Math.floor(R()*6);
+  waveIrrEl.value=Math.floor(R()*70);
+  layersEl.value=state.layers;
+  document.getElementById('flipToggle').checked=state.flip;
+  refreshLayerColours();
+  updateSpectrumUI();
+  updateLayerHeightInputs();
+  renderAllShapes();
+  commit();
+  toast('Randomised — hit it again for another look');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 15. STATE SERIALISATION (share links + undo/redo)
+// ═══════════════════════════════════════════════════════════════
+function encodeObj(){
+  return{
+    v:2,
+    m:state.mainHex,
+    a:state.activeColour,
+    h:state.height,
+    l:state.layers,
+    d:state.layerDefs.map(d=>[+d.specPct.toFixed(3),+d.peakPct.toFixed(3)]),
+    wa:+waveAmpEl.value,wf:+waveFreqEl.value,wi:+waveIrrEl.value,ws:state.waveSeed,
+    fl:state.flip?1:0,gr:state.gradient?1:0,
+    bo:state.backdrop.on?1:0,bt:state.backdrop.top,bb:state.backdrop.bottom,
+    pa:state.palette,px:state.prefix,np:state.noprocess?1:0,sc:state.pngScale
+  };
+}
+
+function encodeStateB64(){
+  const json=JSON.stringify(encodeObj());
+  return btoa(unescape(encodeURIComponent(json))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+
+function decodeStateB64(b64){
+  const json=decodeURIComponent(escape(atob(b64.replace(/-/g,'+').replace(/_/g,'/'))));
+  return JSON.parse(json);
+}
+
+function applyState(o){
+  if(!o||typeof o!=='object'||o.v==null)throw new Error('invalid state');
+  state.mainHex=_validHex(o.m,'#156082');
+  state.tintedHex=tintColour(state.mainHex);
+  state.activeColour=o.a==='tinted'?'tinted':'main';
+  state.height=Math.max(50,Math.min(500,parseInt(o.h)||150));
+  state.layers=Math.max(1,Math.min(5,parseInt(o.l)||1));
+  if(Array.isArray(o.d)){
+    o.d.slice(0,MAX_LAYERS).forEach((p,i)=>{
+      if(!Array.isArray(p))return;
+      state.layerDefs[i].specPct=Math.max(0,Math.min(1,+p[0]||0));
+      state.layerDefs[i].peakPct=Math.max(0.002,Math.min(1,+p[1]||0.5));
+    });
+  }
+  state.flip=!!o.fl;
+  state.gradient=!!o.gr;
+  state.backdrop={on:!!o.bo,top:_validHex(o.bt,'#FFFFFF'),bottom:_validHex(o.bb,'#FFFFFF')};
+  state.waveSeed=parseInt(o.ws)||1234;
+  state.palette=Array.isArray(o.pa)?o.pa.map(h=>_validHex(h,null)).filter(Boolean).slice(0,8):[];
+  state.prefix=typeof o.px==='string'?o.px.slice(0,40):'';
+  state.noprocess=!!o.np;
+  state.pngScale=+o.sc===2?2:1;
+  // Sliders
+  heightEl.value=state.height;
+  layersEl.value=state.layers;
+  waveAmpEl.max=Math.floor(state.height/2);
+  waveAmpEl.value=Math.max(0,Math.min(+waveAmpEl.max,parseInt(o.wa)||30));
+  waveFreqEl.value=Math.max(1,Math.min(10,parseInt(o.wf)||3));
+  waveIrrEl.value=Math.max(0,Math.min(100,parseInt(o.wi)||0));
+  syncStaticUI();
+}
+
+function syncStaticUI(){
+  hexInputEl.value=state.mainHex.replace('#','');
+  colorPickerEl.value=state.mainHex;
+  swatchMain.style.background=state.mainHex;
+  swatchTinted.style.background=state.tintedHex;
+  hexMainEl.textContent=state.mainHex;
+  hexTintedEl.textContent=state.tintedHex;
+  selMainBtn.classList.toggle('active',state.activeColour==='main');
+  selTintedBtn.classList.toggle('active',state.activeColour==='tinted');
+  document.getElementById('flipToggle').checked=state.flip;
+  document.getElementById('gradientToggle').checked=state.gradient;
+  bdToggle.checked=state.backdrop.on;
+  document.getElementById('backdropRows').classList.toggle('disabled',!state.backdrop.on);
+  bdTopEl.value=state.backdrop.top;
+  bdBottomEl.value=state.backdrop.bottom;
+  document.getElementById('bdTopHex').textContent=state.backdrop.top;
+  document.getElementById('bdBottomHex').textContent=state.backdrop.bottom;
+  document.getElementById('prefixInput').value=state.prefix;
+  document.getElementById('noprocessToggle').checked=state.noprocess;
+  document.querySelectorAll('#pngScaleSeg button').forEach(b=>{
+    b.classList.toggle('active',+b.dataset.scale===state.pngScale);
+  });
+  errorTextEl.textContent='';
+  renderPalette();
+  applyAccent();
+  refreshLayerColours();
+  updateSpectrumUI();
+  updateLayerHeightInputs();
+  renderAllShapes();
+}
+
+function shareLink(){
+  const h='#c='+encodeStateB64();
+  try{history.replaceState(null,'',h);}catch(_){location.hash=h;}
+  copyText(location.href,'Share link');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 16. UNDO / REDO
+// ═══════════════════════════════════════════════════════════════
+let _hist=[],_hIdx=-1,_histReady=false;
+
+function commit(){
+  if(!_histReady)return;
+  const s=JSON.stringify(encodeObj());
+  if(_hist[_hIdx]===s)return;
+  _hist=_hist.slice(0,_hIdx+1);
+  _hist.push(s);
+  _hIdx=_hist.length-1;
+  if(_hist.length>60){_hist.shift();_hIdx--;}
+  updateHistoryBtns();
+}
+
+function undo(){
+  if(_hIdx<=0)return;
+  _hIdx--;
+  applyState(JSON.parse(_hist[_hIdx]));
+  updateHistoryBtns();
+}
+
+function redo(){
+  if(_hIdx>=_hist.length-1)return;
+  _hIdx++;
+  applyState(JSON.parse(_hist[_hIdx]));
+  updateHistoryBtns();
+}
+
+function updateHistoryBtns(){
+  document.getElementById('undoBtn').disabled=_hIdx<=0;
+  document.getElementById('redoBtn').disabled=_hIdx>=_hist.length-1;
+}
+
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey))return;
+  const k=e.key.toLowerCase();
+  const inField=/^(input|textarea)$/i.test(document.activeElement&&document.activeElement.tagName||'');
+  if(k==='z'&&!e.shiftKey){if(!inField){e.preventDefault();undo();}}
+  else if(k==='y'||(k==='z'&&e.shiftKey)){if(!inField){e.preventDefault();redo();}}
+});
+
+// ═══════════════════════════════════════════════════════════════
+// 17. INIT
 // ═══════════════════════════════════════════════════════════════
 initGrid();
-calculateTint();
+let _restored=false;
+(function(){
+  const m=location.hash.match(/#c=([A-Za-z0-9\-_]+)/);
+  if(!m)return;
+  try{
+    applyState(decodeStateB64(m[1]));
+    _restored=true;
+    toast('Configuration restored from link');
+  }catch(e){console.warn('Could not restore shared state:',e);}
+})();
+if(!_restored)calculateTint();
+_histReady=true;
+commit();
 </script>
 </body>
 </html>

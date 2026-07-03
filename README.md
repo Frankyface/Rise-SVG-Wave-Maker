@@ -19,16 +19,26 @@ Copy the entire contents of `rise_svg_maker.html` and paste it into a Rise **Cod
 ## Features
 
 ### Colour
-- Type or pick any hex colour — the hex input and colour picker stay in sync
+- Type or pick any hex colour — the hex input and colour picker stay in sync (pasted values like `#3355AA` are cleaned automatically)
 - Click **Apply** to set the brand colour and auto-generate a 90% tint
 - Click either **swatch card** (Main / Tint 90%) to choose the base colour for all shapes
-- A **horizontal colour spectrum** (base → white) shows a draggable handle per layer — drag to freely set each layer's colour anywhere between full colour and white
+- A **horizontal colour spectrum** (base → white) shows a handle per layer — drag it, or focus it and use **arrow keys** (Shift for bigger steps, Home/End to snap), to set each layer's colour anywhere between full colour and white
 - The tool's UI accent colour follows your chosen brand colour
 
+### Palette
+- Save up to 8 brand colours and re-apply any of them with one click
+- Each chip shows **WCAG contrast badges** against white and dark course backgrounds (3:1 minimum for graphics) so accessibility failures are caught before upload
+- The palette travels inside share links, so a whole team can work from the same swatches
+
 ### Geometry
-- **Height** — set the divider height (50–500 px, default 150 px)
+- **Height** — set the divider height (50–500 px, default 150 px). Changing height preserves each layer's peak in absolute pixels and warns via toast if a peak had to be clamped
 - **Layers** — stack up to 5 layers via the −/+ stepper, each with its own colour and peak height
 - Per-layer **peak height inputs** — set exactly how many pixels each layer rises from the baseline, independently
+- **Flip horizontal** — mirrors every shape (turns Slant Left into Slant Right, mirrors Arrow and the irregular wave, etc.)
+- **Gradient fills** — each layer fills with a vertical gradient from its colour toward a lighter tint instead of a flat colour
+
+### Seam backdrop (banding fix)
+Rise designers' classic pain: two blocks with different background colours meet at a hard seam. Turn on **Seam backdrop**, set the two pickers to the background colours of the Rise blocks **above** and **below** the divider, and the export fills behind the shapes so the image blends seamlessly into both blocks — no more hand-building masking images in PowerPoint.
 
 ### 9 shape profiles
 
@@ -49,19 +59,37 @@ Each shape cell shows a live preview that updates as you change any option.
 ### Download options
 Every shape card has:
 - **SVG / PNG** — combined file (top edge + bottom edge stacked, height × 2)
+- **Copy** — copies the raw SVG markup straight to the clipboard (with a fallback for sandboxed iframes)
 - **▼ expand** — reveals individual top-half and bottom-half downloads
 
 PNG output has a transparent background — previews sit on a checkerboard so you can see it. Every download confirms with a toast notification.
+
+### Export options (sidebar panel)
+- **Filename prefix** — e.g. `acme-course` → `acme-course-hexagon-combined.svg`, applied everywhere including inside the ZIP
+- **PNG scale** — 1× (1920 px) or **2× retina** (3840 px) for high-DPI displays
+- **Skip Rise compression** — appends `_NOPROCESS_` to filenames; Rise then uploads the file untouched instead of re-compressing it, keeping vector edges crisp
 
 ### Custom wave
 A separate wave builder with:
 - **Amplitude** slider — peak height in px (capped at half the canvas height)
 - **Frequency** slider — number of wave cycles across 1920 px (1–10)
-- Live preview that updates as you drag
-- SVG and PNG download
+- **Irregularity** slider + re-roll button — deterministic, seeded organic variation so the wave stops looking machine-perfect; the same seed always reproduces the same wave (and survives share links)
+- Live preview, SVG/PNG download, and copy-to-clipboard
+
+### Randomise
+The **Randomise** button generates a fresh composition — layer count, peak heights, colour spread, wave settings, flip — while keeping your brand colour untouched.
+
+### Crop-safety preview
+Rise crops full-width images per breakpoint rather than scaling them. The **Full / Tablet / Phone** toggle above the gallery simulates the centre crop at smaller breakpoints so you can check nothing important lives at the edges.
+
+### Share links
+**Share link** encodes the entire configuration (colours, layers, geometry, wave, palette, export settings) into the URL and copies it — send it to a teammate and they get your exact setup. Nothing is stored anywhere; the link *is* the save file.
+
+### Undo / redo
+Every committed change is history-tracked — use the header buttons or **Ctrl+Z / Ctrl+Y** (60 steps, in-memory).
 
 ### Download whole pack
-The **Export all · ZIP** button in the header exports all 9 shapes (SVG + PNG each) plus the custom wave (if amplitude > 0) into a single `rise-shapes.zip`.
+The **Export all · ZIP** button in the header exports all 9 shapes (SVG + PNG each, honouring prefix/scale/`_NOPROCESS_` settings) plus the custom wave (if amplitude > 0) into a single `rise-shapes.zip`.
 
 ---
 
