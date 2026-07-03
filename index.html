@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rise SVG Maker</title>
+<meta http-equiv="refresh" content="0; url=rise_svg_maker.html">
+<style>
+:root{
+  --bg:#0d1013;--bg-panel:#181d22;--border:#252c33;
+  --text:#e8ecef;--text-dim:#9aa5af;--accent:#2d9cdb;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(45,156,219,.08), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:24px;
+}
+.card{
+  max-width:420px;width:100%;text-align:center;
+  background:linear-gradient(180deg,var(--bg-panel),#14181c);
+  border:1px solid var(--border);border-radius:14px;
+  padding:36px 32px;box-shadow:0 8px 28px rgba(0,0,0,.45);
+}
+.logo{
+  width:44px;height:44px;margin:0 auto 18px;border-radius:11px;
+  background:linear-gradient(135deg,var(--accent),#1a5f85);
+  display:flex;align-items:center;justify-content:center;
+}
+h1{font-size:18px;font-weight:650;letter-spacing:-.01em;margin-bottom:8px}
+p{font-size:13.5px;color:var(--text-dim);line-height:1.5;margin-bottom:22px}
+a.cta{
+  display:inline-block;padding:11px 22px;font-size:13.5px;font-weight:650;
+  color:#fff;background:var(--accent);border-radius:8px;text-decoration:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2);
+}
+a.cta:hover{filter:brightness(1.12)}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 20 20" fill="none">
+      <path d="M1 14 Q 5.5 6 10 10 T 19 8 V 17 H 1 Z" fill="rgba(255,255,255,.92)"/>
+    </svg>
+  </div>
+  <h1>Rise SVG Maker</h1>
+  <p>Redirecting to the shape divider studio&hellip;<br>If nothing happens, use the link below.</p>
+  <a class="cta" href="rise_svg_maker.html">Open the tool &rarr;</a>
+</div>
+</body>
+</html>
