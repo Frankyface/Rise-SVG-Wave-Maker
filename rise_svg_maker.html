@@ -726,13 +726,16 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 1px 4px rgba(
       <div class="shapes-grid" id="shapesGrid"></div>
 
       <!-- Custom wave -->
-      <section class="panel wave-panel">
+      <section class="panel wave-panel" id="cell-customwave">
         <div class="panel-head">
           <span class="panel-title">Custom wave</span>
           <div class="wave-head-btns">
             <button class="dl-btn" onclick="copyCustom()">Copy</button>
             <button class="dl-btn" onclick="downloadCustom('svg')">SVG</button>
             <button class="dl-btn" onclick="downloadCustom('png')">PNG</button>
+            <button class="btn-expand" onclick="toggleExpand('customwave')" title="Top / bottom halves" aria-label="Show top and bottom half downloads">
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
           </div>
         </div>
         <div class="panel-body">
@@ -766,6 +769,12 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 1px 4px rgba(
               </div>
             </div>
             <div class="wave-stage" id="wavePreview"></div>
+          </div>
+          <div class="dl-extra" id="extra-customwave">
+            <button class="dl-btn" onclick="downloadCustom('svg','top')">SVG · top</button>
+            <button class="dl-btn" onclick="downloadCustom('png','top')">PNG · top</button>
+            <button class="dl-btn" onclick="downloadCustom('svg','bottom')">SVG · bottom</button>
+            <button class="dl-btn" onclick="downloadCustom('png','bottom')">PNG · bottom</button>
           </div>
           <div class="wave-chips-wrap">
             <div class="wave-chips-head">
@@ -1184,13 +1193,16 @@ function toast(msg,isErr){
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),260);},2600);
 }
 
-// Filenames: [prefix-]base[@2x][_NOPROCESS_].ext
+// Filenames: [prefix-]hex-base[@2x][_NOPROCESS_].ext
+// The main brand colour hex is always in the name, so re-exports after a
+// colour change never collide with (or get confused for) an earlier batch.
 // _NOPROCESS_ tells Rise to skip its automatic image re-compression.
 function fname(base,ext){
   const p=state.prefix.trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-');
+  const hex=state.mainHex.replace('#','').toLowerCase();
   const scale=(ext==='png'&&state.pngScale===2)?'@2x':'';
   const np=state.noprocess?'_NOPROCESS_':'';
-  return(p?p+'-':'')+base+scale+np+'.'+ext;
+  return(p?p+'-':'')+hex+'-'+base+scale+np+'.'+ext;
 }
 
 async function copyText(str,label){
@@ -1275,29 +1287,42 @@ function copyShape(id){
   copyText(svgStr,id+' SVG');
 }
 
+const ZIP_VARIANTS=['combined','top','bottom'];
+
 async function downloadZip(){
   const btn=document.getElementById('dlPackBtn');
   const label=document.getElementById('dlPackLabel');
-  label.textContent='Generating…';btn.disabled=true;
   const H=state.height;
   const s=state.pngScale;
+  const amp=parseInt(document.getElementById('waveAmp').value)||0;
+  const total=SHAPES.length*ZIP_VARIANTS.length+(amp>0?ZIP_VARIANTS.length:0);
+  let done=0;
+  const tick=()=>{done++;label.textContent=`Generating… (${done}/${total})`;};
+  label.textContent=`Generating… (0/${total})`;btn.disabled=true;
   const zipFiles=[];
   try{
     for(const sh of SHAPES){
-      const svgStr=buildSVG(sh.id,'combined',H,state.layerDefs,state.layers);
-      zipFiles.push({name:'rise-shapes/'+fname(`${sh.id}-combined`,'svg'),data:new TextEncoder().encode(svgStr)});
-      const pngBlob=await _svgToPngBlob(svgStr,W*s,H*2*s);
-      zipFiles.push({name:'rise-shapes/'+fname(`${sh.id}-combined`,'png'),data:new Uint8Array(await pngBlob.arrayBuffer())});
+      for(const variant of ZIP_VARIANTS){
+        const svgH=variant==='combined'?H*2:H;
+        const svgStr=buildSVG(sh.id,variant,H,state.layerDefs,state.layers);
+        zipFiles.push({name:'rise-shapes/'+fname(`${sh.id}-${variant}`,'svg'),data:new TextEncoder().encode(svgStr)});
+        const pngBlob=await _svgToPngBlob(svgStr,W*s,svgH*s);
+        zipFiles.push({name:'rise-shapes/'+fname(`${sh.id}-${variant}`,'png'),data:new Uint8Array(await pngBlob.arrayBuffer())});
+        tick();
+      }
     }
-    const amp=parseInt(document.getElementById('waveAmp').value)||0;
     if(amp>0){
-      const wSvg=buildCustomWaveSVG();
-      zipFiles.push({name:'rise-shapes/'+fname('custom-wave-combined','svg'),data:new TextEncoder().encode(wSvg)});
-      const wPng=await _svgToPngBlob(wSvg,W*s,H*2*s);
-      zipFiles.push({name:'rise-shapes/'+fname('custom-wave-combined','png'),data:new Uint8Array(await wPng.arrayBuffer())});
+      for(const variant of ZIP_VARIANTS){
+        const svgH=variant==='combined'?H*2:H;
+        const wSvg=buildCustomWaveSVG(variant);
+        zipFiles.push({name:'rise-shapes/'+fname(`custom-wave-${variant}`,'svg'),data:new TextEncoder().encode(wSvg)});
+        const wPng=await _svgToPngBlob(wSvg,W*s,svgH*s);
+        zipFiles.push({name:'rise-shapes/'+fname(`custom-wave-${variant}`,'png'),data:new Uint8Array(await wPng.arrayBuffer())});
+        tick();
+      }
     }
     _triggerDownload(new Blob([createZip(zipFiles)],{type:'application/zip'}),'rise-shapes.zip');
-    toast('rise-shapes.zip downloaded');
+    toast('rise-shapes.zip downloaded — '+zipFiles.length+' files');
   }catch(e){
     console.error(e);toast('ZIP export failed: '+e.message,true);
   }finally{
@@ -1310,9 +1335,11 @@ async function downloadZip(){
 // ═══════════════════════════════════════════════════════════════
 // Pure renderer: takes an explicit parameter object so it can draw either the
 // live editor state or an arbitrary saved-wave snapshot without touching globals.
+// p.variant: 'top' | 'bottom' | 'combined' (default), mirroring buildSVG's variants.
 function _buildWaveSVGCore(p){
+  const variant=p.variant||'combined';
   const H=p.height;
-  const svgH=H*2;
+  const svgH=variant==='combined'?H*2:H;
   const gid='g-custom-wave';
   const topPaths=[],botPaths=[];
 
@@ -1345,26 +1372,34 @@ function _buildWaveSVGCore(p){
     botPaths.push(`<path d="M 0,0 ${bPts.join(' ')} Z" fill="${_layerFill(gid,'b',i,d.colour,p.gradient)}"/>`);
   }
 
-  const shifted=botPaths.map(pp=>pp.replace('<path ','<path transform="translate(0,'+H+')" '));
-  let inner=`<g>${topPaths.join('')}</g><g>${shifted.join('')}</g>`;
+  let inner='';
+  if(variant==='top'||variant==='combined') inner+=`<g>${topPaths.join('')}</g>`;
+  if(variant==='bottom') inner+=`<g>${botPaths.join('')}</g>`;
+  if(variant==='combined'){
+    const shifted=botPaths.map(pp=>pp.replace('<path ','<path transform="translate(0,'+H+')" '));
+    inner+=`<g>${shifted.join('')}</g>`;
+  }
   if(p.flip)inner=`<g transform="translate(${W},0) scale(-1,1)">${inner}</g>`;
 
   let backdrop='';
   if(p.backdrop&&p.backdrop.on){
-    backdrop=`<rect width="${W}" height="${H}" fill="${p.backdrop.top}"/><rect y="${H}" width="${W}" height="${H}" fill="${p.backdrop.bottom}"/>`;
+    if(variant==='top')backdrop=`<rect width="${W}" height="${H}" fill="${p.backdrop.top}"/>`;
+    else if(variant==='bottom')backdrop=`<rect width="${W}" height="${H}" fill="${p.backdrop.bottom}"/>`;
+    else backdrop=`<rect width="${W}" height="${H}" fill="${p.backdrop.top}"/><rect y="${H}" width="${W}" height="${H}" fill="${p.backdrop.bottom}"/>`;
   }
   const defs=p.gradient?`<defs>${_gradientDefs(gid,p.layerDefs,p.layers)}</defs>`:'';
   return`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${svgH}" viewBox="0 0 ${W} ${svgH}">${defs}${backdrop}${inner}</svg>`;
 }
 
-function buildCustomWaveSVG(){
+function buildCustomWaveSVG(variant){
   refreshLayerColours();
   return _buildWaveSVGCore({
     height:state.height,layers:state.layers,layerDefs:state.layerDefs,
     amp:parseInt(document.getElementById('waveAmp').value)||0,
     freq:parseInt(document.getElementById('waveFreq').value)||3,
     irr:(parseInt(document.getElementById('waveIrr').value)||0)/125, // 0 … 0.8
-    seed:state.waveSeed,flip:state.flip,gradient:state.gradient,backdrop:state.backdrop
+    seed:state.waveSeed,flip:state.flip,gradient:state.gradient,backdrop:state.backdrop,
+    variant:variant||'combined'
   });
 }
 
@@ -1404,19 +1439,21 @@ function renderCustomWave(){
     .replace(`height="${state.height*2}"`,'height="auto"');
 }
 
-async function downloadCustom(fmt){
-  const svg=buildCustomWaveSVG();
+async function downloadCustom(fmt,variant){
+  variant=variant||'combined';
+  const svg=buildCustomWaveSVG(variant);
   const H=state.height;
+  const svgH=variant==='combined'?H*2:H;
   if(fmt==='svg'){
-    const fn=fname('custom-wave-combined','svg');
+    const fn=fname(`custom-wave-${variant}`,'svg');
     _triggerDownload(new Blob([svg],{type:'image/svg+xml'}),fn);
     toast(fn+' downloaded');
     return;
   }
   try{
     const s=state.pngScale;
-    const blob=await _svgToPngBlob(svg,W*s,H*2*s);
-    const fn=fname('custom-wave-combined','png');
+    const blob=await _svgToPngBlob(svg,W*s,svgH*s);
+    const fn=fname(`custom-wave-${variant}`,'png');
     _triggerDownload(blob,fn);
     toast(fn+' downloaded');
   }catch(e){toast('PNG export failed.',true);}

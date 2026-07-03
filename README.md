@@ -65,16 +65,18 @@ Every shape card has:
 PNG output has a transparent background — previews sit on a checkerboard so you can see it. Every download confirms with a toast notification.
 
 ### Export options (sidebar panel)
-- **Filename prefix** — e.g. `acme-course` → `acme-course-hexagon-combined.svg`, applied everywhere including inside the ZIP
+- **Filename prefix** — optional, prepended in front of everything else, e.g. `acme-course`
 - **PNG scale** — 1× (1920 px) or **2× retina** (3840 px) for high-DPI displays
 - **Skip Rise compression** — appends `_NOPROCESS_` to filenames; Rise then uploads the file untouched instead of re-compressing it, keeping vector edges crisp
+
+Every filename always includes the current **main brand colour hex code**, e.g. `156082-hexagon-combined.svg`, or with a prefix set: `acme-course-156082-hexagon-combined.svg`. That way re-exporting after a colour change never collides with (or gets confused for) an earlier batch sitting in the same downloads folder.
 
 ### Custom wave
 A separate wave builder with:
 - **Amplitude** slider — peak height in px (capped at half the canvas height)
 - **Frequency** slider — number of wave cycles across 1920 px (1–10)
 - **Irregularity** slider + re-roll button — deterministic, seeded organic variation so the wave stops looking machine-perfect; the same seed always reproduces the same wave (and survives share links)
-- Live preview, SVG/PNG download, and copy-to-clipboard
+- Live preview, SVG/PNG download, copy-to-clipboard, and a **▼ expand** button revealing individual top-half and bottom-half downloads (SVG + PNG), matching the shape cards
 
 **Saved waves** — click **+ Save current** to snapshot the whole look (brand colour, layer colours/peaks, height, flip, gradient, and the amplitude/frequency/irregularity/seed sliders) as a thumbnail chip below the wave stage. Click a chip anytime to load it back into the editor and keep tweaking — nothing else on screen changes (your palette, seam backdrop, and export settings are left alone). Up to 8 saved waves, and they travel inside share links just like the palette does.
 
@@ -91,7 +93,7 @@ Rise crops full-width images per breakpoint rather than scaling them. The **Full
 Every committed change is history-tracked — use the header buttons or **Ctrl+Z / Ctrl+Y** (60 steps, in-memory).
 
 ### Download whole pack
-The **Export all · ZIP** button in the header exports all 9 shapes (SVG + PNG each, honouring prefix/scale/`_NOPROCESS_` settings) plus the custom wave (if amplitude > 0) into a single `rise-shapes.zip`.
+The **Export all · ZIP** button in the header exports every shape in **all three variants** — combined, top, and bottom — as both SVG and PNG (9 shapes × 3 variants × 2 formats = 54 files), plus the custom wave in the same three variants and two formats (if amplitude > 0), all honouring the hex/prefix/scale/`_NOPROCESS_` filename settings, into a single `rise-shapes.zip`. A live "Generating… (n/total)" counter tracks progress since this is a larger batch than a single download.
 
 ---
 
